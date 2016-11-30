@@ -2,7 +2,7 @@ We made a new implementation of button backlight control.
 
 It is relatively easy to set it up, here we'll show you how to do that.
 
-First create the file `xoshw/ButtonBacklightControl.java` with following content:
+First create the file `xoshw/ButtonBacklightControl.java` in your device tree with following content:
 
 ```java
 /*
