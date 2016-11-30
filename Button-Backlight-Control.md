@@ -4,8 +4,7 @@ It is relatively easy to set it up, here we'll show you how to do that.
 
 First create the file `xoshw/ButtonBacklightControl.java` with following content:
 
-```
-
+```java
 /*
  * Copyright (C) 2016 halogenOS
  *
