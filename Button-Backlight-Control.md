@@ -40,16 +40,20 @@ public class ButtonBacklightControl extends IButtonBacklightControl {
 Inside of `public ButtonBacklightControl()...` you will have to specify some things which are device-specific.
 First of all, the `CONTROL_TYPE` needs to be specified.
 
-`CONTROL_TYPE = CONTROL_TYPE_FULL`: Brightness can be changed seamlessly.<br />
-`CONTROL_TYPE = CONTROL_TYPE_PARTIAL`: Only 3 brightness modes, `On`, `Dimmed` and `Off`.<br />
-`CONTROL_TYPE = CONTROL_TYPE_SWITCH`: Backlight can only be turned on and off, no brightness change is possible.<br />
-`CONTROL_TYPE = CONTROL_TYPE_NONE`: No backlight. If you don't have backlight, you don't need this file, `CONTROL_TYPE_NONE` would be default.<br />
+| Control type | Description |
+|---|---|
+| `CONTROL_TYPE = CONTROL_TYPE_FULL` | Brightness can be changed seamlessly. |
+| `CONTROL_TYPE = CONTROL_TYPE_PARTIAL` | Only 3 brightness modes, `On`, `Dimmed` and `Off`. |
+| `CONTROL_TYPE = CONTROL_TYPE_SWITCH` | Backlight can only be turned on and off, no brightness change is possible. |
+| `CONTROL_TYPE = CONTROL_TYPE_NONE` | No backlight. If you don't have backlight, you don't need this file, `CONTROL_TYPE_NONE` would be default. |
 
 Then you will have some optional things which you can also set:
 
-`BUTTON_BACKLIGHT_PATH`: The path to the button backlight control folder, where the control files are stored. Default is `/sys/class/leds/button-backlight/` and should work on any device.<br />
-`BRIGHTNESS_CONTROL`: Direct path to the file which controls the brightness. Default is the file `brightness` in `BUTTON_BACKLIGHT_PATH`.<br />
-`MAX_BRIGHTNESS_CONTORL`: Direct path to the file which contains the maximum brightness value. Default is file `max_brightness` in `BUTTON_BACKLIGHT_PATH`.<br />
-`MAXIMUM_BRIGHTNESS`: In case you have to specify the brightness manually, specify it here. This value is usually auto-detected.<br />
+| Config variable | Description |
+|-----------------|-------------|
+| `BUTTON_BACKLIGHT_PATH` | The path to the button backlight control folder, where the control files are stored. Default is `/sys/class/leds/button-backlight/` and should work on any device. |
+| `BRIGHTNESS_CONTROL` | Direct path to the file which controls the brightness. Default is the file `brightness` in `BUTTON_BACKLIGHT_PATH`. |
+| `MAX_BRIGHTNESS_CONTORL` | Direct path to the file which contains the maximum brightness value. Default is file `max_brightness` in `BUTTON_BACKLIGHT_PATH`. |
+| `MAXIMUM_BRIGHTNESS` | In case you have to specify the brightness manually, specify it here. This value is usually auto-detected. |
 
 You can see an example here: https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.0/xoshw/ButtonBacklightControl.java
