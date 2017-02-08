@@ -6,7 +6,7 @@ First create the file `xoshw/ButtonBacklightControl.java` in your device tree wi
 
 ```java
 /*
- * Copyright (C) 2016 halogenOS
+ * Copyright (C) 2016-2017 halogenOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
