@@ -52,8 +52,7 @@ Then you will have some optional things which you can also set:
 | Config variable | Description |
 |-----------------|-------------|
 | `BUTTON_BACKLIGHT_PATH` | The path to the button backlight control folder, where the control files are stored. Default is `/sys/class/leds/button-backlight/` and should work on any device. |
-| `BRIGHTNESS_CONTROL` | Direct path to the file which controls the brightness. Default is the file `brightness` in `BUTTON_BACKLIGHT_PATH`. |
-| `MAX_BRIGHTNESS_CONTORL` | Direct path to the file which contains the maximum brightness value. Default is file `max_brightness` in `BUTTON_BACKLIGHT_PATH`. |
+| `BUTTON_BACKLIGHT_PATHS` | Array of paths |
 | `MAXIMUM_BRIGHTNESS` | In case you have to specify the brightness manually, specify it here. This value is usually auto-detected. |
 
 You can see an example here: https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.1/xoshw/ButtonBacklightControl.java
