@@ -16,6 +16,7 @@ Furthermore, make sure to rename the `*.dependencies` file to `XOS.dependencies`
 
 Here are examples:
 https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.1/XOS.mk
+
 https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.1/XOS.dependencies
 
 **Important:** If you want your device to become official and if you are sure that you can maintain the device, contact one of the lead developers for assistance.
