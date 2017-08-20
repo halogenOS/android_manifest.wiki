@@ -75,4 +75,4 @@ available at [http://contributor-covenant.org/version/1/4][version]
 
 ## This project
 
-For further information regarding our project standards view our Project Standards page (under construction).
+For further information regarding our project standards view our [Project Standards page](https://github.com/halogenOS/android_manifest/wiki/Project-Standards).
