@@ -1,4 +1,4 @@
-_You can view a copy of this as HTML [here](http://halogenos.org/management/ProjectStandards.html)_
+_You can view a copy of this as HTML [here](http://halogenos.org/management/ProjectStandards.html) (Might not be up-to-date. Always refer to this wiki.)_
 
 **Introduction**
 
@@ -81,10 +81,11 @@ Currently authorized maintainers:
 
 **Upstream**
 
-We base our work off the Android Open Source Project and use the Code Aurora Forums as upstream as well.
+We base our work off the Android Open Source Project. From 8.0 on, merging CAF is not required and should only be done where necessary.
 
 As upstream revision for AOSP, we use the latest international tag in the format of android-..._r…
 
-As upstream revision for CAF, we use the LA.UM line of the latest MSM SD800-series SoC.
+As upstream revision for CAF, on 7.1, we use the LA.UM line of the latest MSM SD800-series SoC.
+From 8.0 onwards, we use the LA.UM tags of the latest SoC.
 
 The manifest is based off AOSP.
