@@ -1,3 +1,5 @@
+**NOTE**: This does not affect XOS 8.0 and newer.
+
 We made a new implementation of button backlight control.
 
 It is relatively easy to set it up, here we'll show you how to do that.
