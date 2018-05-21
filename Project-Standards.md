@@ -45,11 +45,13 @@ Official release builds must be built on one of the team members’ or authorize
 
 **Hierarchy of the Team, Contributors and Maintainers**
 
+Note on the change of Founders: Instead of only having one founder and additional co-founders, all founders are called the same. This change is to keep consistency and avoid additionaly hierarchy.
+
 The core team consists of following people:
-* Neil Agarwal - Project Founder, (Not-so-active-anymore) Lead Developer and Authorized Maintainer
-* Simão Gomes Viana - Project Co-Founder, Lead Developer and Authorized Maintainer
-* Harsh Shandilya - Lead Developer and Authorized Maintainer
-* Hunter Ashton - Code Review Server Maintainer and (not-so-active-anymore) Developer
+* Neil Agarwal - Project Founder, Lead Developer and Authorized Maintainer (not actively contributing)
+* Simão Gomes Viana - Project Founder, Lead Developer and Authorized Maintainer
+* Harsh Shandilya - Lead Developer and Authorized Maintainer (not actively contributing)
+* Hunter Ashton - Code Review Server Maintainer and Developer (not actively contributing)
 * Kees Sonnema - Web Developer, Graphics-/Web Designer
 * Jeremiah Weaver - Graphics Designer and Animation Creator
 * Sewer - Graphics Designer
@@ -60,7 +62,7 @@ The **so-called "XOS Family"** consists of the core team, some testers, contribu
 * Leon - Veteran Ex-OnePlus 2 tester
 * Paul Larsen - Veteran Ex-OnePlus 2 tester, beer lover
 * Christian - Veteran Ex-OnePlus 2 tester
-* Yousvel Lormeus - Veteran OnePlus 2 tester
+* Yousvel Lormeus - Veteran Ex-OnePlus 2 tester
 * Arron Williams - Veteran OnePlus 2 tester and Tim Cook lover
 * ...and more
 
@@ -70,14 +72,14 @@ The **so-called "XOS Family"** consists of the core team, some testers, contribu
 
 **Contributors** are people who do changes from outside.
 
-**Official Maintainers** have the responsibility of frequently (= as much as possible) maintaining device-specific trees. Usually official maintainers are also authorized maintainers and must fulfill specific prerequisites. We reserve the right to revoke authorized maintainership at any time. 
+**Official Maintainers** have the responsibility of frequently (= as much as possible) maintaining device-specific trees. Usually official maintainers are also authorized maintainers and must fulfill specific prerequisites. We reserve the right to revoke authorized maintainership at any time. Official maintainers may choose to let someone else maintain e. g. a thread in the XDA Forums.
 
 The team as a whole consists of the core team, platform and app developers as well as authorized maintainers.
 
-Currently authorized maintainers:
-* Neil Agarwal: Nexus 5 (hammerheadcaf), Motorola Moto G4 2016 (athene)
-* Simão Gomes Viana: OnePlus 2 (oneplus2), OnePlus 5 (cheeseburger)
-* Harsh Shandilya: Yu Yunique (jalebi), OnePlus 3 (oneplus3), Pixel 2 XL (walleye)
+Currently authorized/official maintainers:
+* Neil Agarwal: <strike>Nexus 5 (hammerheadcaf), Motorola Moto G4 2016 (athene)</strike>
+* Simão Gomes Viana: OnePlus 2 (oneplus2), OnePlus 5/5T (cheeseburger/dumpling)
+* Harsh Shandilya: <strike>Yu Yunique (jalebi)</strike>, OnePlus 3 (oneplus3), Pixel 2 XL (walleye)
 
 **Upstream**
 
