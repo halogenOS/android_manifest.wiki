@@ -1,3 +1,11 @@
+## XOS 10 and newer
+
+We strive for a more standardized and streamlined way of porting ROMs to your device and thus we have decided to stick with the generic word `custom` for pretty much everything.
+
+If you want to port a ROM the ideal scenario would be to simply build – provided the device tree you have is already made compatible. If not, you will have to rename files from e. g. `lineage_device.mk` to `custom_device.mk` as well as adjust all of those. See other device trees for reference.
+
+## Pre-X
+
 If another ROM with the same or similar Android version as XOS is already available for your device, you can port halogenOS for it.
 
 The first and most basic steps to do that is renaming ROM-named files like for example `cm.mk`, `tesla.mk`, `lineage.mk`, `omni.mk` ... to `XOS.mk`. Then you have to adjust the things inside that file.
