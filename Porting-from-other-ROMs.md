@@ -1,8 +1,8 @@
 ## XOS 10 and newer
 
-We strive for a more standardized and streamlined way of porting ROMs to your device and thus we have decided to stick with the generic word `custom` for pretty much everything.
+We strive for a more standardized and streamlined way of porting ROMs to your device and thus we have decided to stick with the generic word `custom` as well as simply `aosp` for pretty much everything.
 
-If you want to port a ROM the ideal scenario would be to simply build – provided the device tree you have is already made compatible. If not, you will have to rename files from e. g. `lineage_device.mk` to `custom_device.mk` as well as adjust all of those. See other device trees for reference.
+If you want to port a ROM the ideal scenario would be to simply build – provided the device tree you have is already made compatible. If not, you will have to rename files from e. g. `lineage_device.mk` to `aosp_device.mk` as well as adjust all of those. See other device trees for reference.
 
 ## Pre-X
 
