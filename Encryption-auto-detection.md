@@ -3,7 +3,7 @@
 1. Check if FDE encrypted<br>
     &nbsp;-> if yes, dynamically set flags for FDE<br>
     &nbsp;-> if no, proceed with 2.<br>
-2. Check if FBE encrypted
+2. Check if FBE encrypted<br>
     &nbsp;-> if yes, dynamically set flags for FBE<br>
     &nbsp;-> if no, proceed with 3.<br>
 3. Assume device is decrypted, remove all encryption flags<br>
