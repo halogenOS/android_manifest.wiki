@@ -7,7 +7,7 @@
     &nbsp;-> if yes, dynamically set flags for FBE<br>
     &nbsp;-> if no:<br>
     &nbsp;  &nbsp;-> check if /data/media exists<br>
-    &nbsp;  &nbsp;  &nbsp;-> if it does not exist, check if /data/decrypt exists:
+    &nbsp;  &nbsp;  &nbsp;-> if it does not exist, check if /data/decrypt exists:<br>
     &nbsp;  &nbsp;  &nbsp;  &nbsp;-> if it does, proceed with 3.<br>
     &nbsp;  &nbsp;  &nbsp;  &nbsp;-> if not, enable encryption<br>
     &nbsp;  &nbsp;  &nbsp;-> if it does exist, proceed with 3..<br>
