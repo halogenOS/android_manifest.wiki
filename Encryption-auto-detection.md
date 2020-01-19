@@ -6,7 +6,7 @@
 2. Check if FBE encrypted<br>
     &nbsp;-> if yes, dynamically set flags for FBE<br>
     &nbsp;-> if no:<br>
-    &nbsp;  &nbsp;-> check if /data/media doesn't exist<br>
+    &nbsp;  &nbsp;-> check if /data/media exists<br>
     &nbsp;  &nbsp;  &nbsp;-> if it does not exist, check if /data/decrypt exists: if it does, enable encryption<br>
     &nbsp;  &nbsp;  &nbsp;-> if it does exist, proceed with 3.<br>
 3. Assume device is decrypted, remove all encryption flags<br>
