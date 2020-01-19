@@ -10,7 +10,7 @@
     &nbsp;  &nbsp;  &nbsp;-> if it does not exist, check if /data/decrypt exists:<br>
     &nbsp;  &nbsp;  &nbsp;  &nbsp;-> if it does, proceed with 3.<br>
     &nbsp;  &nbsp;  &nbsp;  &nbsp;-> if not, enable encryption<br>
-    &nbsp;  &nbsp;  &nbsp;-> if it does exist, proceed with 3..<br>
+    &nbsp;  &nbsp;  &nbsp;-> if it does exist, proceed with 3.<br>
 3. Assume device is decrypted, remove all encryption flags<br>
 
 This means your users no longer need to flash noverity zips, force decrypt, whatever.
