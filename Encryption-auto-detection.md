@@ -14,20 +14,17 @@
 3. Assume device is decrypted, remove all encryption flags<br>
 
 This means your users no longer need to flash noverity zips, force decrypt, whatever.
-If you want to ENABLE File Based Encryption and ARE OKAY WITH LOSING ALL YOUR DATA IN THE PROCESS (including internal storage), boot into fastboot and do this:
+Devices with **formatted** `/data` will be encrypted by default unless the file `/data/decrypt` is created before first boot.<br>
+If `/data` is not formatted, the ROM will automatically detect its encryption state and use that.
 
-```
-fastboot --wipe-and-use-fbe
-```
-
-This won't work if your OS does not support it, I know that it works on Linux.
-If you have trouble, flash your stock ROM or any other build that has FBE enabled by default without autodetect_crypt and then you can wipe (not format) in TWRP and boot the autodetect_crypt ROM.
+This implementation is a lot more tolerant and offers users easy control over encryption
 
 ### Pick following commits:
 
 https://github.com/halogenOS/android_system_core/commit/301f4659bf83063a186249742dda8e9ae44eeb00<br>
 https://github.com/halogenOS/android_system_core/commit/604da74a79aa95c43525203024da56e80ad35207<br>
 https://github.com/halogenOS/android_system_core/commit/0ff53949b0f384909727427e28ce9dd24708cee2<br>
+https://github.com/halogenOS/android_system_core/commit/e50dd23338a67d4cf9d890e93276e92bb727ac9f<br>
 
 Do this in your device tree:<br>
 https://github.com/halogenOS/android_device_oneplus_msm8998-common/commit/9ebd98f2d6627281f0a074d1d27e7652e2c11dde<br>
