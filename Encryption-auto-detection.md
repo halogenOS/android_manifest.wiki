@@ -14,7 +14,7 @@
 3. Assume device is decrypted, remove all encryption flags<br>
 
 This means your users no longer need to flash noverity zips, force decrypt, whatever.
-Devices with **formatted** `/data` will be encrypted by default unless the file `/data/decrypt` is created before first boot.<br>
+Devices with **formatted** `/data` will be FBE-encrypted by default unless the file `/data/decrypt` is created before first boot.<br>
 If `/data` is not formatted, the ROM will automatically detect its encryption state and use that.
 
 This implementation is a lot more tolerant and offers users easy control over encryption
