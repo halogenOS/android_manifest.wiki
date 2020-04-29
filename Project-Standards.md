@@ -48,20 +48,19 @@ Note on the change of Founders: Instead of only having one founder and additiona
 The core team consists of following people:
 * Neil Agarwal - Founder, Authorized Maintainer
 * Simão Gomes Viana - Founder, Developer, Coordinator, Financial Contributor and Authorized Maintainer
-* Harsh Shandilya - Authorized Maintainer
 * Daniel Villalobos - Financial Contributor, Coordinator
 
-The **so-called "XOS Family"** consists of the core team, some testers, contributors, influential people and more:
+We want to thank and credit following people for their great support and help:
+* Harsh Shandilya - Authorized Maintainer
 * Stefan Pruneanu - Veteran OnePlus 2 tester
-* Leon - Veteran Ex-OnePlus 2 tester
-* Paul Larsen - Veteran Ex-OnePlus 2 tester, beer lover
-* Christian - Veteran Ex-OnePlus 2 tester
-* Yousvel Lormeus - Veteran Ex-OnePlus 2 tester
+* Leon - Veteran OnePlus 2 tester
+* Paul Larsen - Veteran OnePlus 2 tester, beer lover
+* Christian - Veteran OnePlus 2 tester
+* Yousvel Lormeus - Veteran OnePlus 2 tester
 * Arron Williams - Veteran OnePlus 2 tester and Tim Cook lover
 * Kees Sonnema - Web Developer, Graphics-/Web Designer
-* Jeremiah Weaver - Graphics Designer and Animation Creator
+* Jeremiah Weaver - Graphics Designer and Animation Creator (Boot animation design)
 * Sewer - Graphics Designer
-* ...and more
 
 **Founders** have read/write/bypass permissions on the Code Review server.
 
