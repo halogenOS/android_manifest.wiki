@@ -1,4 +1,4 @@
-halogenOS - _A fully community-friendly open-source Android ROM based on AOSP and CAF_
+halogenOS - _A fully community-friendly open-source Android ROM based on AOSP_
 
 ***
 <a href="https://t.me/halogenOS">Join our community on Telegram</a>
