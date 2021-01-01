@@ -4,6 +4,10 @@ We strive for a more standardized and streamlined way of porting ROMs to your de
 
 If you want to port a ROM the ideal scenario would be to simply build – provided the device tree you have is already made compatible. If not, you will have to rename files from e. g. `lineage_device.mk` to `aosp_device.mk` as well as adjust all of those. See other device trees for reference.
 
+### A note on the vendor tree
+
+Our vendor tree is `vendor/aosp` and is available as a make variable called `CUSTOM_VENDOR_DIR`. You can replace any instances of `vendor/*` with `$(CUSTOM_VENDOR_DIR)` which (as of now) resolves to `vendor/aosp`.
+
 ## Pre-X
 
 If another ROM with the same or similar Android version as XOS is already available for your device, you can port halogenOS for it.
