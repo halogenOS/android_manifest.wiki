@@ -1,3 +1,5 @@
+**Note:** We no longer offer encryption auto detection on XOS 11.0 and later. By default, and if supported, your device will be FBE-encrypted. This is important to protect your data and keep spying eyes out of your device, should they gain physical access to it.
+
 ## How it works
 
 1. Check if FDE encrypted<br>
