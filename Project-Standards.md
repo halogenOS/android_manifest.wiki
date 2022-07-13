@@ -9,14 +9,14 @@ For team members as well as contributors from outside there are a few standards 
 
 * Keep authorship as much as possible. If you are cherry-picking commits from other projects, make sure you don’t change the author. Add a `Co-Authored-By` label if you think someone deserves extra credit.
 * Correct your mistakes. If you made a mistake, be it a typo, wrong authorship, or an error in code, correct it.
-* Write clear commit messages if necessary. If a commit is not self-explanatory (self-explanatory commits include translations, correction of grammar/typos, …) or does require further explanation in order to be understood, explain in the commit message body what you did, why you did it, what it affects and how you tested it. That allows everyone to better understand what a commit does.
-* Do not force push unless it is absolutely necessary. It's good to create a backup branch or tag before doing so.
+* Write clear and concise commit messages if necessary. If a commit is not self-explanatory (self-explanatory commits include translations, correction of grammar/typos, …) or requires further explanation in order to be understood, explain in the commit message body what you did, why you did it, what it affects and how you tested it. That allows everyone to better understand what a commit does.
+* Do not force push unless it is absolutely necessary. It's mandatory to create a backup branch or tag before doing so to preserve all source code.
   An exception to this rule is when a branch is in "pre-development" and not ready for public use yet.
 
 As for the code style, following code style standards apply:
 
-* Use AOSP-conforming code style.
-* Avoid trailing whitespaces
+* Use AOSP-conforming code style. For Kotlin, use Kotlin Official code style (reformat in IntelliJ).
+* Avoid trailing whitespaces and excessive use of blank lines
 * Use the indentation type of the file that you are editing. If Tabs are used, do so as well. For new files, follow the conventions of existing files or of the language you are currently writing in. In case there is no convention and there is no other way of finding out the correct indentation type and you can't decide what to use, use 4 spaces.
 * Do not exceed the 120-character line length limit if possible.
 
@@ -42,28 +42,24 @@ The core team consists of following people:
 * Daniel Villalobos - Financial Contributor, Coordinator
 
 We want to thank and credit following people for their great support and help:
-* Harsh Shandilya - Authorized Maintainer
+* Harsh Shandilya - Authorized Maintainer, former team member
 * Stefan Pruneanu - Veteran OnePlus 2 tester
 * Leon - Veteran OnePlus 2 tester
 * Paul Larsen - Veteran OnePlus 2 tester, beer lover
 * Christian - Veteran OnePlus 2 tester
 * Yousvel Lormeus - Veteran OnePlus 2 tester
-* Arron Williams - Veteran OnePlus 2 tester and Tim Cook lover
-* Kees Sonnema - Web Developer, Graphics-/Web Designer
-* Jeremiah Weaver - Graphics Designer and Animation Creator (Boot animation design)
-* Sewer - Graphics Designer
+* Arron Williams - Veteran OnePlus 2 tester
+* Kees Sonnema - Web Developer, Graphics-/Web Designer, former team member
+* Jeremiah Weaver - Graphics Designer and Animation Creator (Boot animation design), former team member
+* @Sewer56 - Graphics Designer, former team member
 
-**Founders** have read/write/bypass permissions on the Code Review server.
+**Authorized Maintainers** should have read/write permissions on their device-specific trees.
 
-**Authorized Maintainers** should have read/write/bypass permissions on their device-specific trees.
+**Contributors** who contribute to the project from outside.
 
-**Contributors** are people who do changes from outside.
+**Financial Contributors** are part of the team and help or have helped pay for infrastructure.
 
-**Financial Contributors** are part of the core team and help paying for infrastructure.
-
-**Official Maintainers** have the responsibility of frequently (= as much as possible) maintaining device-specific trees. Official maintainers must fulfill specific prerequisites. We reserve the right to revoke authorized/official maintainership at any time.
-
-The team as a whole consists of the core team, platform and app developers as well as authorized maintainers.
+**Official Maintainers** have the responsibility of frequently maintaining device-specific trees. Official maintainers must fulfill specific prerequisites which are solely at our discretion. We reserve the right to revoke authorized/official maintainership at any time.
 
 **Upstream**
 
