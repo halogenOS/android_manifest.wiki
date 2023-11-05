@@ -30,15 +30,16 @@ When criticizing, do so constructively. Don't say random things that don't make 
 
 **Official releases**
 
-Official release builds must be built on one of the team members’ or authorized maintainers’ systems and must represent the exact state of the public sources as of the point of time the build was launched. This measure is taken to make sure no unapproved or unwanted changes have been included without prior permission/approval and to ensure reproducible builds.
+Official release builds must be built on one of the team members’ or authorized maintainers’ systems and must represent the exact state of the public sources as of the point of time the build was launched. This measure is taken to make sure no unapproved or unwanted changes are included without prior permission/approval and to ensure reproducible builds.
 
 **Team, Contributors and Maintainers**
 
 Note on the change of Founders: Instead of only having one founder and additional co-founders, all founders are called the same. This change is to keep consistency and avoid additional hierarchy.
 
 The core team consists of following people:
-* Neil Agarwal - Founder, Authorized Maintainer
+* Neil Agarwal - Founder, Authorized Maintainer (does not contribute to code anymore)
 * Simão Gomes Viana - Founder, Developer, Coordinator, Financial Contributor and Authorized Maintainer
+* Noah Anleitner - Developer, Authorized Maintainer
 * Daniel Villalobos - Financial Contributor, Coordinator
 
 We want to thank and credit following people for their great support and help:
@@ -50,7 +51,7 @@ We want to thank and credit following people for their great support and help:
 * Yousvel Lormeus - Veteran OnePlus 2 tester
 * Arron Williams - Veteran OnePlus 2 tester
 * Kees Sonnema - Web Developer, Graphics-/Web Designer, former team member
-* Jeremiah Weaver - Graphics Designer and Animation Creator (Boot animation design), former team member
+* Jeremiah Weaver - Graphics Designer and Animation Creator (old boot animation design), former team member
 * @Sewer56 - Graphics Designer, former team member
 
 **Authorized Maintainers** should have read/write permissions on their device-specific trees.
