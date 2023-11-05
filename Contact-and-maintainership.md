@@ -1,7 +1,8 @@
 halogenOS - _A fully community-friendly open-source Android ROM based on AOSP_
 
 ***
-<a href="https://t.me/halogenOS">Join our community on Telegram</a>
+<a href="https://t.me/halogenOS">Join our community on Telegram</a><br>
+<a href="https://discord.gg/SqXUgz248g">Join our community on Discord</a>
 
 Contact:
 
