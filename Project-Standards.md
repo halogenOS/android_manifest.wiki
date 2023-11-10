@@ -37,13 +37,14 @@ Official release builds must be built on one of the team members’ or authorize
 Note on the change of Founders: Instead of only having one founder and additional co-founders, all founders are called the same. This change is to keep consistency and avoid additional hierarchy.
 
 The core team consists of following people:
-* Neil Agarwal - Founder, Authorized Maintainer (does not contribute to code anymore)
 * Simão Gomes Viana - Founder, Developer, Coordinator, Financial Contributor and Authorized Maintainer
 * Noah Anleitner - Developer, Authorized Maintainer
-* Daniel Villalobos - Financial Contributor, Coordinator
+* Beru Stella Krugermeier - Developer, Authorized Maintainer
 
 We want to thank and credit following people for their great support and help:
+* Neil Agarwal - Founder, Authorized Maintainer (does not contribute to code anymore)
 * Harsh Shandilya - Authorized Maintainer, former team member
+* Daniel Villalobos - Financial Contributor, Coordinator
 * Stefan Pruneanu - Veteran OnePlus 2 tester
 * Leon - Veteran OnePlus 2 tester
 * Paul Larsen - Veteran OnePlus 2 tester, beer lover
