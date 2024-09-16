@@ -223,4 +223,8 @@ Suggested fix:
 
 Solution:
 
-don't know yet
+I'm not really that sure what's the best practice here so take this with a grain of salt.
+
+For `The following HALs in device manifest are not declared in FCM <= level 4:`, you'll probably need to up the version in your `manifest.xml` at the top (target-level).
+
+For `The following instances are in the device manifest but not specified in framework compatibility matrix` you'll need to either remove that entry from your manifest or ... and this is the part I haven't figured out yet. Probably need to increase the level, too, but I'm not sure about that. 
