@@ -228,3 +228,14 @@ I'm not really that sure what's the best practice here so take this with a grain
 For `The following HALs in device manifest are not declared in FCM <= level 4:`, you'll probably need to up the version in your `manifest.xml` at the top (target-level).
 
 For `The following instances are in the device manifest but not specified in framework compatibility matrix` you'll need to remove that entry from your manifest.
+
+# `vendor.qti.hardware.audiohalext`... missing in matrix
+
+Add this to `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` list in BoardConfig: `hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml`
+
+# `PalApi.h` not found
+
+A commit like this is needed:
+* https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/f8a213122f6251d3f80904e5a5755ff7adcb2d41
+or
+* https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/545c4e70c2655979500941950cae6d9af488cdb0
