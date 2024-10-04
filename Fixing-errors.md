@@ -239,3 +239,7 @@ A commit like this is needed:
 * https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/f8a213122f6251d3f80904e5a5755ff7adcb2d41
 or
 * https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/545c4e70c2655979500941950cae6d9af488cdb0
+
+# `ninja: error: mkdir(out/target/product/guacamole/vendor/odm/etc): No such file or directory`
+
+This can happen when you switch device trees without doing a clean build. While the solution varies from device to device and the path is not always the same, usually this can be fixed by deleting the offending symlink, in this case it is `out/target/product/guacamole/vendor/odm`.
