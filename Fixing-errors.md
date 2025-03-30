@@ -243,3 +243,47 @@ or
 # `ninja: error: mkdir(out/target/product/guacamole/vendor/odm/etc): No such file or directory`
 
 This can happen when you switch device trees without doing a clean build. While the solution varies from device to device and the path is not always the same, usually this can be fixed by deleting the offending symlink, in this case it is `out/target/product/guacamole/vendor/odm`.
+
+# panic: can't extend property "relative_install_path": failed to find property to extend
+
+```
+panic: can't extend property "relative_install_path": failed to find property to extend
+
+goroutine 12061 [running]:
+github.com/google/blueprint.(*loadHookContext).createModule(0xc032b92b40, 0xc007a92c90, {0xc0174e29a0, 0x1d}, {0xc004e5f480, 0x3d}, {0xc01f2e6330, 0x3, 0xc01f2e6330?})
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/module_ctx.go:1381 +0x318
+github.com/google/blueprint.(*loadHookContext).CreateModuleInDirectory(0xc032b92b40, 0xc007a92c90, {0xc0174e29a0, 0x1d}, {0xc000244070, 0x32}, {0xc01f2e6330, 0x3, 0x3})
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/module_ctx.go:1400 +0x11e
+android/soong/android.(*loadHookContext).createModuleInDirectory(0xc007a92c70?, 0x1355482?, {0xc0174e29a0?, 0x15467c8?}, {0xc000244070?, 0x1358abd?}, {0xc01f2e6330?, 0x415a05?, 0x0?})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/android/hooks.go:108 +0x2e
+android/soong/android.createModule({0x1554208, 0xc002376780}, 0x13b90b8, {0x1358abd, 0xf}, {0x2?, {0xc000244070?, 0xc00d05df20?}}, {0xc00d05df20, 0x2, ...})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/android/hooks.go:159 +0x43b
+android/soong/android.(*loadHookContext).CreateModuleInDirectory(0x118f9a0?, 0xc0003e30e0?, {0xc000244070?, 0x0?}, {0xc00d05df20?, 0x0?, 0x0?})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/android/hooks.go:186 +0x53
+android/soong/fsgen.createPrebuiltEtcModulesInDirectory({0x1564f40, 0xc002376780}, {0x134aa30, 0x6}, {0xc000244070, 0x32}, {0xc00024420b, 0x7}, {0xc006183380, 0x4, ...})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/fsgen/prebuilt_etc_modules_gen.go:359 +0x984
+android/soong/fsgen.createPrebuiltEtcModulesForPartition({0x1564f40, 0xc002376780}, {0x134aa30, 0x6}, {0xc000244070, 0x32}, 0xc0182c7bf0)
+	/run/media/simao/romsrc/XOS-15.2/build/soong/fsgen/prebuilt_etc_modules_gen.go:368 +0x185
+android/soong/fsgen.createPrebuiltEtcModules({0x1564f40, 0xc002376780})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/fsgen/prebuilt_etc_modules_gen.go:382 +0x3a8
+android/soong/fsgen.filesystemCreatorFactory.func1({0x1564f40, 0xc002376780})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/fsgen/filesystem_creator.go:70 +0x2a
+android/soong/android.AddLoadHook.func1({0x1561778, 0xc032b92b40})
+	/run/media/simao/romsrc/XOS-15.2/build/soong/android/hooks.go:58 +0x168
+github.com/google/blueprint.runAndRemoveLoadHooks(0xc0003cab48, {0x13316c0, 0xc00001a008}, 0xc0320bbb88, 0xc000d81b78)
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/module_ctx.go:1480 +0x2a8
+github.com/google/blueprint.(*Context).ParseFileList.func1.1(0xc0320bbb88)
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/context.go:1085 +0x55
+github.com/google/blueprint.(*Context).ParseFileList.func1(0xc01122ea00)
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/context.go:1120 +0x3dd
+github.com/google/blueprint.(*Context).WalkBlueprintsFiles.func1.1()
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/context.go:1263 +0x29e
+created by github.com/google/blueprint.(*Context).WalkBlueprintsFiles.func1 in goroutine 14
+	/run/media/simao/romsrc/XOS-15.2/build/blueprint/context.go:1242 +0x334
+20:59:53 soong bootstrap failed with: exit status 1
+```
+
+Pick at least this commit:
+https://github.com/LineageOS/android_build_soong/commit/6f53e1445524b3d2b0519fb14e4652416e65eddd
+and all dependent previous commits.
+
