@@ -307,3 +307,5 @@ The file exists at
 ```
 
 but it can't be found. So it probably needs to be put into the include path somehow.
+
+The change was introduced by `sf: Fix virtual display related issues.` in frameworks/native.
