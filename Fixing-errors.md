@@ -309,3 +309,6 @@ The file exists at
 but it can't be found. So it probably needs to be put into the include path somehow.
 
 The change was introduced by `sf: Fix virtual display related issues.` in frameworks/native.
+
+Traditionally, this would be because of a missing change from vendor/lineage about qti display headers.
+But they recently (as of Q1 2025) migrated to selects: https://github.com/LineageOS/android_vendor_lineage/commit/c3c770de4421d0a879c0343c746dc23a05f9aa4c
