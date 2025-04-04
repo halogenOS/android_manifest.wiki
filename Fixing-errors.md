@@ -312,3 +312,5 @@ The change was introduced by `sf: Fix virtual display related issues.` in framew
 
 Traditionally, this would be because of a missing change from vendor/lineage about qti display headers.
 But they recently (as of Q1 2025) migrated to selects: https://github.com/LineageOS/android_vendor_lineage/commit/c3c770de4421d0a879c0343c746dc23a05f9aa4c
+
+You need this to fix it: https://github.com/LineageOS/android_frameworks_native/commit/856133a31a04ba21ae57bedd9ba6420c13b24570
