@@ -287,3 +287,23 @@ Pick at least this commit:
 https://github.com/LineageOS/android_build_soong/commit/6f53e1445524b3d2b0519fb14e4652416e65eddd
 and all dependent previous commits.
 
+# fatal error: 'gralloc_priv.h' file not found
+
+```
+frameworks/native/services/surfaceflinger/SurfaceFlinger.cpp:176:10: fatal error: 'gralloc_priv.h' file not found
+  176 | #include "gralloc_priv.h"
+      |          ^~~~~~~~~~~~~~~~
+1 error generated.
+```
+
+The file exists at
+```
+./external/drm_hwcomposer/tests/test_include/gralloc_priv.h
+./hardware/google/gchips/gralloc4/src/gralloc_priv.h
+./hardware/libhardware/modules/gralloc/gralloc_priv.h
+./hardware/qcom-caf/msm8996/display/gralloc/gralloc_priv.h
+./hardware/qcom-caf/msm8998/display/gralloc/gralloc_priv.h
+./vendor/qcom/opensource/commonsys-intf/display/gralloc/gralloc_priv.h
+```
+
+but it can't be found. So it probably needs to be put into the include path somehow.
