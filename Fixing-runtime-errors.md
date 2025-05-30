@@ -45,6 +45,8 @@ Fact of the matter is that there are no useful logs, however, some people have r
 
 Setting SELinux to permissive does not help.
 
+**Solution:** Build user instead of userdebug.
+
 # Video recording not working
 
 On Spacewar, video recording would not work. When pressing the record button, the camera app hangs, goes black, closes and the session is aborted. Further attempts to open the camera feel sluggish at first. To solve this, make sure following commits are present:
