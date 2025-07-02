@@ -318,3 +318,32 @@ You need this to fix it: https://github.com/LineageOS/android_frameworks_native/
 But also this one: https://github.com/LineageOS/android_frameworks_native/commit/ded9030781aa908257491efe8b137291f99feff2
 
 However, that one is not up to date as it does not use the new select stuff yet. So you don't actually need to apply the Android.bp changes, only the .cpp stuff.
+
+# bionic/libc/include/sched.h:99:8: error: redefinition of 'sched_param'
+
+```
+In file included from hardware/qcom-caf/sm8350/display/libdebug/debug_handler.cpp:30:
+In file included from hardware/qcom-caf/sm8350/display/libdebug/debug_handler.h:33:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/bitset:140:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/string_view:954:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/algorithm:1842:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__algorithm/for_each.h:16:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__ranges/movable_box.h:21:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/optional:1288:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/atomic:590:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__atomic/aliases.h:12:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__atomic/atomic.h:12:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__atomic/atomic_base.h:12:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__atomic/atomic_sync.h:20:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__thread/support.h:112:
+In file included from prebuilts/clang/host/linux-x86/clang-r547379/include/c++/v1/__thread/support/pthread.h:18:
+In file included from bionic/libc/include/pthread.h:41:
+bionic/libc/include/sched.h:99:8: error: redefinition of 'sched_param'
+   99 | struct sched_param {
+      |        ^
+../../romout/xos16_0/soong/.intermediates/product/halogenOS/build/soong/generated_kernel_includes/gen/usr/include/linux/sched/types.h:7:8: note: previous definition is here
+    7 | struct sched_param {
+      |        ^
+1 error generated.
+```
+
