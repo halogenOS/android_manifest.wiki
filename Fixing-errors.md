@@ -347,3 +347,8 @@ bionic/libc/include/sched.h:99:8: error: redefinition of 'sched_param'
 1 error generated.
 ```
 
+Fix: https://git.halogenos.org/halogenOS/android_kernel_nothing_sm7325/-/commit/ca388de0e057986d5ff4d9e1351b2d148e00812a
+
+# Problems processing genfscon rules
+
+Pick [this](https://review.lineageos.org/c/LineageOS/android_system_sepolicy/+/436465) and rebuild to see what the issue is. You'll need to remove the duplicate from your device tree.
