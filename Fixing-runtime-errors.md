@@ -55,3 +55,58 @@ https://github.com/LineageOS/android_hardware_interfaces/commit/177a5b89b342f1f3
 https://git.halogenos.org/halogenOS/android_frameworks_av/-/commit/9815612e496c698e6027ffbb45683482dc3a900e
 https://git.halogenos.org/halogenOS/android_frameworks_av/-/commit/2782da15d49db9d90f576acc5bab1459542db627
 
+# com.android.phone crash due to java.lang.ArrayIndexOutOfBoundsException
+
+```
+07-11 17:23:11.404 13337 13337 D AndroidRuntime: Shutting down VM
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: FATAL EXCEPTION: main
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: Process: com.android.phone, PID: 13337
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1; index=1
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at com.android.internal.telephony.uicc.UiccController.onGetIccCardStatusDone(UiccController.java:1091)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at com.android.internal.telephony.uicc.UiccController.handleMessage(UiccController.java:640)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:248)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:338)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:9062)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+07-11 17:23:11.404 13337 13337 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+```
+
+Crash introduced by commit in frameworks/opt/telephony:
+
+```diff
+commit 42e37234cee15c9f3fcfac0532110abfc8843b99
+Author: sandeepjs <sandeepjs@google.com>
+Date:   Tue Feb 25 18:32:02 2025 +0000
+
+    Removing the overwrite logic of sim slot length to mCi's length
+
+    This fix was added because of crash that can be seen if “config_num_physical_slots” is not configured properly,
+    Its the OEM responsibility to configure this property .
+
+    Test: b/398782613
+    Bug: b/396750634
+    Flag: EXEMPT bug fix
+    Change-Id: Ia0ce90e5914f30b6b88212e164a742417f39021f
+
+diff --git a/src/java/com/android/internal/telephony/uicc/UiccController.java b/src/java/com/android/internal/telephony/uicc/UiccController.java
+index 9db25b6532..bc3a4d6202 100644
+--- a/src/java/com/android/internal/telephony/uicc/UiccController.java
++++ b/src/java/com/android/internal/telephony/uicc/UiccController.java
+@@ -277,11 +277,6 @@ public class UiccController extends Handler {
+         if (DBG) {
+             logWithLocalLog("config_num_physical_slots = " + numPhysicalSlots);
+         }
+-        // Minimum number of physical slot count should be equals to or greater than phone count,
+-        // if it is less than phone count use phone count as physical slot count.
+-        if (numPhysicalSlots < mCis.length) {
+-            numPhysicalSlots = mCis.length;
+-        }
+
+         mTelephonyManager = mContext.getSystemService(TelephonyManager.class);
+```
+
+Solution: Set config_num_physical_slots in framework overlay
+
+See: https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/-/commit/0005496a522ac5bcfbd99d9dcdf1dc626fda31ae
