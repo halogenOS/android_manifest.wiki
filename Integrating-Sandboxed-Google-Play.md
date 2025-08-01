@@ -37,6 +37,10 @@ These commits are not necessary but recommended:
 
 * https://git.halogenos.org/halogenOS/android_product_halogenOS/-/commit/b87fbc902a84b938520735cca1c8561fcb2d8b82
 
+## Updating
+
+We will do our best to keep the latest `*-sandboxedplay` branch updated. This means you'll have to perform regular picks or merges to stay up to date.
+
 ## Need help?
 
 If you're having issues, please create an issue on our [issue tracker](https://github.com/halogenOS/issue-tracker/issues).
