@@ -13,6 +13,7 @@ You'll need to either merge following repositories or pick commits committed by 
 * https://git.halogenos.org/halogenOS/android_libcore
 * https://git.halogenos.org/halogenOS/android_packages_apps_Settings
 * https://git.halogenos.org/halogenOS/android_packages_modules_AppSearch
+* https://git.halogenos.org/halogenOS/android_packages_modules_Bluetooth
 * https://git.halogenos.org/halogenOS/android_packages_modules_ConfigInfrastructure
 * https://git.halogenos.org/halogenOS/android_packages_modules_Connectivity
 * https://git.halogenos.org/halogenOS/android_packages_modules_Permission
