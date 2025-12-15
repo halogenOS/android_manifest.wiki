@@ -9,6 +9,7 @@ You'll need to either merge following repositories or pick commits committed by 
 
 * https://git.halogenos.org/halogenOS/android_art
 * https://git.halogenos.org/halogenOS/android_bionic
+* https://git.halogenos.org/halogenOS/android_build_make
 * https://git.halogenos.org/halogenOS/android_frameworks_base
 * https://git.halogenos.org/halogenOS/android_frameworks_native
 * https://git.halogenos.org/halogenOS/android_libcore
@@ -24,6 +25,7 @@ You'll need to either merge following repositories or pick commits committed by 
 * https://git.halogenos.org/halogenOS/android_packages_providers_DownloadProvider
 * https://git.halogenos.org/halogenOS/android_system_core
 * https://git.halogenos.org/halogenOS/android_system_sepolicy
+* https://git.halogenos.org/halogenOS/android_system_tools_aidl
 * https://git.halogenos.org/halogenOS/android_tools_metalava
 
 Then, you'll need to either pick following commits or apply the changes manually:
