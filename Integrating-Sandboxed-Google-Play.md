@@ -10,6 +10,7 @@ You'll need to either merge following repositories or pick commits committed by 
 * https://git.halogenos.org/halogenOS/android_art
 * https://git.halogenos.org/halogenOS/android_bionic
 * https://git.halogenos.org/halogenOS/android_frameworks_base
+* https://git.halogenos.org/halogenOS/android_frameworks_native
 * https://git.halogenos.org/halogenOS/android_libcore
 * https://git.halogenos.org/halogenOS/android_packages_apps_Settings
 * https://git.halogenos.org/halogenOS/android_packages_modules_AppSearch
