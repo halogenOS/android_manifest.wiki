@@ -373,3 +373,38 @@ Or did you mean ["lib_driver_cmd_bcmdhd" "zlib_deflate_fuzzer"]?
 This is usually a pathmap issue.
 
 Solution for this specific issue: https://github.com/LineageOS/android_hardware_qcom-caf_common/commit/b5edacbb0a9edb23c32b1d55935425afea13bcab
+
+# `MODULE.TARGET.HEADER_LIBRARIES.qti_display_kernel_headers already defined`
+
+```
+build/make/core/base_rules.mk:320: error: hardware/google/pixel/kernel_headers: MODULE.TARGET.HEADER_LIBRARIES.qti_display_kernel_headers already defined by hardware/qcom-caf/common.
+```
+
+Both `hardware/google/pixel/kernel_headers/Android.bp` and `hardware/qcom-caf/common/Android.bp` define `qti_display_kernel_headers`, causing a conflict.
+
+Solution: Add a soong_namespace to `hardware/google/pixel/kernel_headers/Android.bp` to isolate those modules. LineageOS has this fix:
+
+https://github.com/LineageOS/android_hardware_google_pixel/commit/855637e87a1fc7f8dbc92e68a506bee0c8c182f7
+
+# `panic: unexpected relative path outside directory in removeSrcDirPrefix`
+
+```
+panic: unexpected relative path outside directory in removeSrcDirPrefix filepath.Rel(/path/to/source, /path/to/out/target/product/Device)
+```
+
+This fsgen panic occurs when using an out-of-tree `$OUT` directory (source and output in different paths) and `BOARD_PREBUILT_DTBOIMAGE` is set at config time to an output path.
+
+Solution: Don't set `BOARD_PREBUILT_DTBOIMAGE` in `BoardConfigKernel.mk` (config time). Instead, set it in `kernel.mk` at task time when `DTBO_OUT` is properly defined.
+
+In `BoardConfigKernel.mk`, only set the defaults:
+```makefile
+ifeq (true,$(filter true, $(TARGET_NEEDS_DTBOIMAGE) $(BOARD_KERNEL_SEPARATED_DTBO)))
+    TARGET_KERNEL_DTBO_PREFIX ?=
+    TARGET_KERNEL_DTBO ?= dtbo.img
+endif
+```
+
+In `kernel.mk`, set the actual path at task time:
+```makefile
+BOARD_PREBUILT_DTBOIMAGE := $(DTBO_OUT)/arch/$(KERNEL_ARCH)/boot/$(TARGET_KERNEL_DTBO_PREFIX)$(TARGET_KERNEL_DTBO)
+```
