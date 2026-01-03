@@ -408,3 +408,29 @@ In `kernel.mk`, set the actual path at task time:
 ```makefile
 BOARD_PREBUILT_DTBOIMAGE := $(DTBO_OUT)/arch/$(KERNEL_ARCH)/boot/$(TARGET_KERNEL_DTBO_PREFIX)$(TARGET_KERNEL_DTBO)
 ```
+
+# `fatal error: 'hardware/audio_amplifier.h' file not found`
+
+```
+hardware/qcom-caf/sm8350/audio/hal/audio_hw.h:79:10: fatal error: 'hardware/audio_amplifier.h' file not found
+   79 | #include <hardware/audio_amplifier.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+The qcom-caf audio HALs depend on LineageOS's audio amplifier HAL header.
+
+Solution: https://github.com/LineageOS/android_hardware_libhardware/commit/c085e353f96bfef84293bbc6756842854387c4f2
+
+# `fatal error: 'openssl/bio.h' file not found` (kernel build)
+
+```
+kernel/.../scripts/extract-cert.c:21:10: fatal error: 'openssl/bio.h' file not found
+   21 | #include <openssl/bio.h>
+      |          ^~~~~~~~~~~~~~~
+```
+
+The kernel build requires OpenSSL headers for `extract-cert` (triggered by `CONFIG_SYSTEM_TRUSTED_KEYRING=y`).
+
+Solution: Add `prebuilts/kernel-build-tools` and `prebuilts/tools-lineage` to the manifest:
+- https://android.googlesource.com/kernel/prebuilts/build-tools
+- https://github.com/LineageOS/android_prebuilts_tools-lineage
