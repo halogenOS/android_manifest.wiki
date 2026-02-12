@@ -258,3 +258,35 @@ Solution: Add `prebuilts/kernel-build-tools` and `prebuilts/tools-lineage` to th
 - https://android.googlesource.com/kernel/prebuilts/build-tools
 - https://github.com/LineageOS/android_prebuilts_tools-lineage
 
+# `unrecognized property "product_variables.eng.init_rc"`
+
+Error:
+```
+error: system/core/llkd/Android.bp:54:20: unrecognized property "product_variables.eng.init_rc"
+```
+
+The `Eng` product variable struct in Soong doesn't include `Init_rc` by default. LineageOS adds it.
+
+Solution: https://github.com/LineageOS/android_build_soong/commit/8736cf081
+
+# `unrecognized property "product_variables.malloc_low_memory_libc32"`
+
+Error:
+```
+error: bionic/libc/Android.bp:113:27: unrecognized property "multilib.lib32.product_variables.malloc_low_memory_libc32.cflags"
+```
+
+The bionic scudo-free 32-bit libc variant requires a corresponding `Malloc_low_memory_libc32` product variable in Soong's `variable.go`.
+
+Solution: Cherry-pick from XOS-16.0 `build/soong` commit `9f7d70bf2` (Add ability to enable scudo-free 32-bit libc variant).
+
+# `libc's ABI has INCOMPATIBLE CHANGES` (header-abi-diff failure)
+
+Error:
+```
+error: libc's ABI has INCOMPATIBLE CHANGES. Please check compatibility report at: .../libc.so.llndk202404.abidiff
+```
+
+GrapheneOS bionic changes (hardening, added symbols like `explicit_bzero`, `get_prog_id`, struct changes like `cpu_set_t`) cause ABI dump mismatches against `prebuilts/abi-dumps/vndk/`.
+
+Solution: Cherry-pick from GrapheneOS `build_soong` — "remove same-version ABI dump difference check" and "remove cross-version ABI dump difference check".
