@@ -12,6 +12,7 @@ You'll need to either merge following repositories or pick commits committed by 
 * https://git.halogenos.org/halogenOS/android_build_make
 * https://git.halogenos.org/halogenOS/android_frameworks_base
 * https://git.halogenos.org/halogenOS/android_frameworks_native
+* https://git.halogenos.org/halogenOS/android_frameworks_opt_telephony
 * https://git.halogenos.org/halogenOS/android_libcore
 * https://git.halogenos.org/halogenOS/android_packages_apps_Settings
 * https://git.halogenos.org/halogenOS/android_packages_modules_AppSearch
@@ -23,6 +24,7 @@ You'll need to either merge following repositories or pick commits committed by 
 * https://git.halogenos.org/halogenOS/android_packages_modules_StatsD
 * https://git.halogenos.org/halogenOS/android_packages_modules_Wifi
 * https://git.halogenos.org/halogenOS/android_packages_providers_DownloadProvider
+* https://git.halogenos.org/halogenOS/android_packages_providers_TelephonyProvider
 * https://git.halogenos.org/halogenOS/android_system_core
 * https://git.halogenos.org/halogenOS/android_system_sepolicy
 * https://git.halogenos.org/halogenOS/android_system_tools_aidl
