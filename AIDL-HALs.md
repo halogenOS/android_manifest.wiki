@@ -360,7 +360,7 @@ binder_call(hal_my_hal_default, servicemanager)
 # SPDX-FileCopyrightText: 2026 The halogenOS Project
 # SPDX-License-Identifier: Apache-2.0
 
-(/vendor/bin/hw/com\.example\.my\.foo-service\.default)    u:object_r:hal_my_hal_default_exec:s0
+/vendor/bin/hw/com\.example\.my\.foo-service\.default    u:object_r:hal_my_hal_default_exec:s0
 ```
 
 #### Step 7: Build System Integration (sepolicy.mk)
