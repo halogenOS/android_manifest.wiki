@@ -192,6 +192,8 @@ throw new ServiceSpecificException(ERROR_CODE, "message");
 3. Maintain backward compatibility - new versions must work with old clients
 4. Deprecate old methods with `@deprecated` annotation, don't remove them
 
+**Critical:** VINTF-stable interfaces (`stability: "vintf"`) **must** be frozen before the service can register. Without `frozen: true` and a matching version in `versions_with_info`, `assemble_vintf` silently strips the HAL entry from the manifest fragment, producing an empty `<manifest version="9.0" type="device"/>`. The service then fails with `status=-3` (`EX_ILLEGAL_ARGUMENT`) on `AServiceManager_addService`. Use `m <interface-name>-freeze-api` to freeze.
+
 ## Common Patterns
 
 ### Simple Get/Set

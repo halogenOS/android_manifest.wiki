@@ -110,3 +110,25 @@ index 9db25b6532..bc3a4d6202 100644
 Solution: Set config_num_physical_slots in framework overlay
 
 See: https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/-/commit/0005496a522ac5bcfbd99d9dcdf1dc626fda31ae
+
+# mediaserver crash in FrameDecoder (video thumbnails)
+
+```
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00000000 (read)
+Cause: null pointer dereference
+>>> /system/bin/mediaserver <<<
+#00 pc ...  /system/lib/libstagefright.so (android::FrameDecoder::handleOutputBufferAsync(...)+...)
+#01 pc ...  /system/lib/libstagefright.so (android::AsyncCodecHandler::onMessageReceived(...)+...)
+```
+
+Symptoms: video thumbnails don't load (gallery, Telegram, etc.), mediaserver crash-loops.
+
+The crash happens because `FrameDecoder` uses Codec2 block model for thumbnail extraction, but some devices' codecs don't support it. The block model path dereferences a null `C2Buffer`.
+
+`FrameDecoder` queries the `custom.media.codec.ICodecFeatures` HAL service to decide whether to use block model. If the service is unavailable or the client can't reach it, block model defaults to enabled.
+
+**Three things must be in place:**
+
+1. **Device-specific HAL service** returning `false` from `supportsThumbnailBlockModel()`. See Spacewar for reference: https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/-/commit/8e115e9
+2. **AIDL interface must be frozen** (`frozen: true` + `versions_with_info` in Android.bp). Without this, `assemble_vintf` strips the HAL entry from the VINTF manifest fragment, the service can't register, and you get `Check failed: status == EX_NONE (status=-3)`.
+3. **SELinux client policy** — `mediaserver` must be declared as `hal_client_domain(mediaserver, hal_custom_media_codec)` in `device/custom/sepolicy`. Without this, `AServiceManager_checkService` returns null (no AVC denial logged), the service appears unreachable, and block model stays enabled.
