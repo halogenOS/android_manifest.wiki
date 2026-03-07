@@ -92,6 +92,13 @@ Use `cc_binary` with:
 3. Register with `AServiceManager_addService()` using `<descriptor>/default` instance name
 4. Call `ABinderProcess_joinThreadPool()` to run
 
+**Important:** `AServiceManager_addService()` returns `binder_exception_t`, not `binder_status_t`. Check against `EX_NONE`, not `STATUS_OK`:
+
+```cpp
+binder_exception_t status = AServiceManager_addService(service->asBinder().get(), instance.c_str());
+CHECK_EQ(status, EX_NONE);
+```
+
 ### Generated Classes
 
 The AIDL compiler generates:
