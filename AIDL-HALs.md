@@ -194,6 +194,39 @@ throw new ServiceSpecificException(ERROR_CODE, "message");
 
 **Critical:** VINTF-stable interfaces (`stability: "vintf"`) **must** be frozen before the service can register. Without `frozen: true` and a matching version in `versions_with_info`, `assemble_vintf` silently strips the HAL entry from the manifest fragment, producing an empty `<manifest version="9.0" type="device"/>`. The service then fails with `status=-3` (`EX_ILLEGAL_ARGUMENT`) on `AServiceManager_addService`. Use `m <interface-name>-freeze-api` to freeze.
 
+## Build Dependency Propagation
+
+When adding a custom AIDL HAL as a dependency to a large module like SurfaceFlinger, be aware that the module's sources may be compiled by **multiple build targets** — not just the main binary. For example, `SurfaceFlinger.cpp` is compiled by both `libsurfaceflinger` and the `layertracegenerator` tool (via `:libsurfaceflinger_sources` filegroup). If the AIDL library is only added to one target's `shared_libs`, the others will fail with a missing header error.
+
+**Best practice:** Create a dedicated `cc_defaults` for the custom AIDL deps and have every target that compiles the relevant sources inherit from it. This avoids duplicating the library list across unrelated `Android.bp` files and ensures new consumers automatically pick up the deps.
+
+```
+// In the module's Android.bp, define a defaults block for custom deps:
+cc_defaults {
+    name: "surfaceflinger_custom_deps",
+    shared_libs: [
+        "custom.hardware.display.ltpo-V2-ndk",
+        "custom.hardware.biometrics.fingerprint.udfps-V1-ndk",
+    ],
+}
+
+// Main binary inherits it:
+cc_defaults {
+    name: "libsurfaceflinger_defaults",
+    defaults: ["surfaceflinger_custom_deps"],
+    ...
+}
+
+// Tool that compiles the same sources also inherits it:
+cc_binary {
+    name: "layertracegenerator",
+    defaults: ["surfaceflinger_custom_deps", ...],
+    ...
+}
+```
+
+This is especially important for emulator builds, which may build tools (like `layertracegenerator`) that device builds skip.
+
 ## Common Patterns
 
 ### Simple Get/Set

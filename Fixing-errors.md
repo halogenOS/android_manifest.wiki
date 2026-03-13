@@ -290,3 +290,13 @@ error: libc's ABI has INCOMPATIBLE CHANGES. Please check compatibility report at
 GrapheneOS bionic changes (hardening, added symbols like `explicit_bzero`, `get_prog_id`, struct changes like `cpu_set_t`) cause ABI dump mismatches against `prebuilts/abi-dumps/vndk/`.
 
 Solution: Cherry-pick from GrapheneOS `build_soong` — "remove same-version ABI dump difference check" and "remove cross-version ABI dump difference check".
+
+# `aidl/custom/hardware/display/ltpo/ILtpoControl.h` file not found (layertracegenerator)
+
+```
+frameworks/native/services/surfaceflinger/SurfaceFlinger.cpp:28:10: fatal error: 'aidl/custom/hardware/display/ltpo/ILtpoControl.h' file not found
+```
+
+`layertracegenerator` compiles `SurfaceFlinger.cpp` (via `:libsurfaceflinger_sources`) but inherits from `surfaceflinger_defaults` (cflags only), not `libsurfaceflinger_defaults` (which has `custom.hardware.display.ltpo-V2-ndk` in shared_libs). Typically only breaks on emulator builds since `layertracegenerator` isn't built for device targets.
+
+Solution: Add `custom.hardware.display.ltpo-V2-ndk` to `shared_libs` in `frameworks/native/services/surfaceflinger/Tracing/tools/Android.bp`.
