@@ -555,3 +555,51 @@ hal_attribute_custom(my_new_hal)
 5. Create `vendor/hal_<hal_name>_default.te` with domain definition
 6. Add binary label to `vendor/file_contexts`
 7. For device implementations, add device binary label to device's `sepolicy/vendor/file_contexts`
+
+## Reverse-Engineering Vendor AIDL Interfaces
+
+When a vendor ships a proprietary AIDL HAL as a prebuilt binary, the interface definition can be reconstructed:
+
+### Finding the Interface Name
+
+1. **VINTF manifest** — Check `vendor/etc/vintf/manifest/*.xml` for the `<hal>` entry:
+   ```xml
+   <hal format="aidl">
+       <name>vendor.example.hardware.foo</name>
+       <fqname>IFoo/default</fqname>
+   </hal>
+   ```
+
+2. **Demangled symbols** — Run `nm -DC` on the binary and look for `BnXxx`/`BpXxx`/`IXxx` symbols:
+   ```bash
+   nm -DC service_binary | grep "BnFoo\|IFoo"
+   ```
+
+3. **Shared library deps** — `readelf -d` shows the AIDL stub library name:
+   ```bash
+   readelf -d service_binary | grep NEEDED
+   # e.g. vendor.example.hardware.foo-V1-ndk.so
+   ```
+   If not listed, the stubs are statically linked.
+
+### Extracting Method Names
+
+1. **Log strings** — `strings` on the binary often reveals method names in log messages:
+   ```bash
+   strings service_binary | grep -oP 'Tag: \K\w+'
+   ```
+
+2. **Sysfs paths** — Log strings often reference the sysfs nodes each method reads/writes, revealing the purpose of each method.
+
+3. **Parameter types** — Format strings like `val = %d` indicate int parameters, `val = %s` indicates string.
+
+### Using the Vendor HAL from a Custom HAL
+
+Instead of writing directly to sysfs nodes that a vendor HAL also manages (causing conflicts), a custom device-specific HAL can call the vendor HAL via binder:
+
+1. Reconstruct the minimal AIDL definition with only the methods you need
+2. Build it as an `aidl_interface` module with matching package name and version
+3. In your HAL implementation, use `AServiceManager_getService()` to get the vendor HAL
+4. Call methods through the typed interface
+
+**Caveat:** Transaction codes in AIDL are assigned by method declaration order. If the reconstructed AIDL has methods in a different order than the original, calls will invoke the wrong methods. Verify by testing on-device or by analyzing the `onTransact` dispatch in the binary.
