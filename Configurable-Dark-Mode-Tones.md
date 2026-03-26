@@ -181,3 +181,46 @@ OverlayManager applies → entire system gets proper black
 | `frameworks/libs/systemui/monet/ColorScheme.java` | Creates DynamicScheme from seed color + style |
 | `frameworks/base/packages/SystemUI/.../ThemeOverlayController.java` | Reads resources, creates FabricatedOverlays, applies via OverlayManager |
 | `packages/overlays/accents/CustomBlackTheme/` | The black theme overlay (targets `android`) |
+
+## Overlay System Interactions
+
+### Overlay Categories and Fabricated Overlays
+
+ThemeOverlayController creates three fabricated overlays: `neutral`, `accent`, and `dynamic`. These are placed in overlay categories (`OVERLAY_CATEGORY_SYSTEM_PALETTE`, `OVERLAY_CATEGORY_ACCENT_COLOR`, `OVERLAY_CATEGORY_DYNAMIC_COLOR`). Only one overlay per category can be active — if a static RRO uses the same category, it displaces the fabricated overlay.
+
+**The black theme overlay must NOT use `android.theme.customization.system_palette` category** — this would displace the fabricated neutral overlay, removing all wallpaper-derived tinting and making surfaces gray. Instead, it should be a plain category-less overlay that only provides config resources.
+
+### Listening for Overlay Changes
+
+`ACTION_OVERLAY_CHANGED` is sent with a data URI (`package:<target>`). To receive it:
+
+```java
+IntentFilter overlayFilter = new IntentFilter(Intent.ACTION_OVERLAY_CHANGED);
+overlayFilter.addDataScheme("package");
+overlayFilter.addDataSchemeSpecificPart("android", PatternMatcher.PATTERN_LITERAL);
+mContext.registerReceiver(receiver, overlayFilter, null, handler);
+```
+
+Note: `BroadcastDispatcher` won't work because it doesn't handle data schemes. Use `mContext.registerReceiver` directly.
+
+**Avoid infinite loops**: applying fabricated overlays triggers `ACTION_OVERLAY_CHANGED` too. Guard by comparing non-fabricated overlay state before re-evaluating.
+
+## Known Limitation: lStar Colors
+
+Material library dynamic colors (e.g., `m3_ref_palette_dynamic_neutral6`) use `android:lStar` in `ColorStateList` XML:
+
+```xml
+<selector>
+  <item android:color="@android:color/system_neutral1_600" android:lStar="6"/>
+</selector>
+```
+
+This takes the hue/chroma from the base color (`system_neutral1_600`) but **forces lightness to the lStar value** (6) via `ColorStateList.modulateColor()` using Zcam color space. The tone mapping cannot affect these colors because:
+
+1. The base color's brightness is overridden by `lStar`
+2. Only hue and chroma from the base color survive
+3. The resolution happens in `frameworks/base/core/java/android/content/res/ColorStateList.java`, completely outside the monet pipeline
+
+This means apps using Material library dynamic colors (Settings via SettingsLib, Calculator, etc.) have their surface lightness hardcoded by `lStar` values. The tone mapping still affects their hue/chroma tinting but cannot make them darker.
+
+To fully control these colors, `ColorStateList.modulateColor()` would need to remap `lStar` values when a theme is active — but this is a deeper framework change.
