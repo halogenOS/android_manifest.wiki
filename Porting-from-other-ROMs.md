@@ -1,34 +1,119 @@
-## XOS 10 and newer
+# Porting from other ROMs
 
-We strive for a more standardized and streamlined way of porting ROMs to your device and thus we have decided to stick with the generic word `custom` as well as simply `aosp` for pretty much everything.
+This guide walks through porting a LineageOS (or similar) device tree to build with XOS. The process is done in steps — each section is one logical step.
 
-If you want to port a ROM the ideal scenario would be to simply build – provided the device tree you have is already made compatible. If not, you will have to rename files from e. g. `lineage_device.mk` to `aosp_device.mk` as well as adjust all of those. See other device trees for reference.
+> For the legacy guide (XOS 9 and older), see [Porting from other ROMs (Legacy)](Porting-from-other-ROMs-(Legacy)).
 
-### A note on the vendor tree
+## Prerequisites
 
-Our vendor tree is `vendor/aosp` and is available as a make variable called `CUSTOM_VENDOR_DIR`. You can replace any instances of `vendor/*` with `$(CUSTOM_VENDOR_DIR)` which (as of now) resolves to `vendor/aosp`.
+- A working LineageOS device tree for the current Android version (or close to it)
+- The XOS source tree synced and ready to build
 
-## Pre-X
+## Step 1: XOSify the device tree
 
-If another ROM with the same or similar Android version as XOS is already available for your device, you can port halogenOS for it.
+The first thing to do is adapt the device tree so the build system recognizes it as an XOS device. This is conventionally done in a single commit titled `<device>: XOSify`.
 
-The first and most basic steps to do that is renaming ROM-named files like for example `cm.mk`, `tesla.mk`, `lineage.mk`, `omni.mk` ... to `XOS.mk`. Then you have to adjust the things inside that file.
+### 1.1 Rename the product makefile
 
-Usually you change the ROM name to XOS, so `omni_`, `cm_`, ... becomes `XOS_`.
+Rename `lineage_<device>.mk` to `aosp_<device>.mk`. Inside the file, make two changes:
 
-If you see a line like this:
+**Change the product config inheritance** from LineageOS to XOS:
 
-`$(call inherit-product, vendor/cm/config/common_full_phone.mk)`
+```makefile
+# Before
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-You have to change that to
+# After
+$(call inherit-product, $(CUSTOM_PRODUCT_DIR)/config/common_full_phone.mk)
+```
 
-`$(call inherit-product, vendor/xos/config/common.mk)`
+`$(CUSTOM_PRODUCT_DIR)` is set by the XOS build environment. Use the variable, not a hardcoded path.
 
-Furthermore, make sure to rename the `*.dependencies` file to `XOS.dependencies` accordingly.
+**Change the product name** from `lineage_` to `aosp_`:
 
-Here are examples:
-https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.1/XOS.mk
+```makefile
+# Before
+PRODUCT_NAME := lineage_<device>
 
-https://github.com/halogenOS/android_device_oneplus_oneplus2/blob/XOS-7.1/XOS.dependencies
+# After
+PRODUCT_NAME := aosp_<device>
+```
 
-**Important:** If you want your device to become official and if you are sure that you can maintain the device, contact one of the lead developers for assistance.
+### 1.2 Update AndroidProducts.mk
+
+Point it to the renamed makefile:
+
+```makefile
+PRODUCT_MAKEFILES := \
+    $(LOCAL_DIR)/aosp_<device>.mk
+```
+
+### 1.3 Rename the dependencies file
+
+Rename `lineage.dependencies` to `aosp.dependencies`.
+
+Add the **vendor blob repository** — LineageOS keeps vendor blobs in a separate organization (TheMuppets) so their dependencies files don't include them:
+
+```json
+[
+  {
+    "repository": "android_vendor_<manufacturer>_<device>",
+    "target_path": "vendor/<manufacturer>/<device>",
+    "branch": "XOS-16.2"
+  }
+]
+```
+
+Set `branch` to the current XOS version on all entries (roomservice defaults to the current branch, but being explicit avoids surprises).
+
+If your device uses a shared/common tree (e.g. `sm8150-common`), that tree also needs its own `aosp.dependencies` with its vendor blob entry.
+
+### 1.4 Update BoardConfig.mk
+
+Replace `vendor/lineage/config/...` references with `$(CUSTOM_PRODUCT_DIR)/config/...`:
+
+```makefile
+# Before
+-include vendor/lineage/config/BoardConfigReservedSize.mk
+
+# After
+-include $(CUSTOM_PRODUCT_DIR)/config/BoardConfigReservedSize.mk
+```
+
+If `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` references `vendor/lineage/config/device_framework_matrix.xml`, remove that line — the HAL compatibility matrices are included centrally via `$(CUSTOM_PRODUCT_DIR)/config/common.mk`.
+
+### 1.5 Remove `overlay-lineage/`
+
+Delete the `overlay-lineage/` directory if it exists, and remove its reference from `DEVICE_PACKAGE_OVERLAYS` in `device.mk`. These overlays target the LineageOS SDK which XOS doesn't ship.
+
+Commit this as `<device>: XOSify`.
+
+## Step 2: AIDL HALs
+
+XOS defines custom AIDL interfaces in `hardware/custom/interfaces/` that replace LineageOS build-time hacks with proper runtime HAL queries.
+
+### `custom.media.codec`
+
+**Replaces:** [`libstagefright: Conditionally disable thumbnail_block_model`](https://github.com/LineageOS/android_frameworks_av/commit/5cad1681747715c3267cf42a678bf6dd1df481d4)
+
+LineageOS uses a makefile flag (`TARGET_DISABLE_THUMBNAIL_BLOCK_MODEL`) that ifdefs out Codec2 block model support in `FrameDecoder.cpp`. This requires rebuilding `libstagefright` per device configuration.
+
+XOS queries the `ICodecFeatures` HAL at runtime to check `supportsThumbnailBlockModel()`. Devices provide a HAL implementation that returns the correct value — no framework rebuild needed.
+
+### `custom.hardware.biometrics.fingerprint.udfps`
+
+**Replaces:** [`surfaceflinger: Add support for Udfps extension lib`](https://github.com/LineageOS/android_frameworks_native/commit/a78f40218e010085a98581aaebd1cc5e9f38bf0d)
+
+LineageOS links a device-specific static library (`surfaceflinger_udfps_lib`) into SurfaceFlinger at build time. The library provides `getUdfpsZOrder()` and `getUdfpsUsageBits()` functions. This couples device trees to framework builds — changing UDFPS behavior requires rebuilding SurfaceFlinger.
+
+XOS queries the `IUdfpsExtension` HAL at runtime. The HAL proxy is lazily discovered and cached. Devices provide their own HAL service implementation instead of a static library.
+
+### `custom.hardware.display.ltpo`
+
+**No LineageOS equivalent.** Controls LTPO panel refresh rates via skip frame mode (SFM). SurfaceFlinger discovers the HAL lazily and silently no-ops if absent.
+
+---
+
+Common sepolicy is in `device/custom/sepolicy/`. See the README in each interface directory for porting.
+
+See [AIDL-HALs](AIDL-HALs) for implementation details.
