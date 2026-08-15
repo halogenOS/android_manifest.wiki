@@ -300,3 +300,53 @@ frameworks/native/services/surfaceflinger/SurfaceFlinger.cpp:28:10: fatal error:
 `layertracegenerator` compiles `SurfaceFlinger.cpp` (via `:libsurfaceflinger_sources`) but inherits from `surfaceflinger_defaults` (cflags only), not `libsurfaceflinger_defaults` (which has `custom.hardware.display.ltpo-V2-ndk` in shared_libs). Typically only breaks on emulator builds since `layertracegenerator` isn't built for device targets.
 
 Solution: Add `custom.hardware.display.ltpo-V2-ndk` to `shared_libs` in `frameworks/native/services/surfaceflinger/Tracing/tools/Android.bp`.
+
+# soong bootstrap: siso fails to load `@config//main.star`
+
+Error:
+```
+Error: failed to load @config//main.star: open main.star: no such file or directory
+```
+
+Android 17 made siso the default ninja executor. Siso fails to load its
+starlark config when `--config_repo_dir` is an absolute path, which happens
+whenever `OUT_DIR` is absolute (for example pointing outside the source
+tree). Relative `OUT_DIR` values are unaffected, which is why stock setups
+never hit this.
+
+Solution:
+
+https://git.halogenos.org/halogenOS/android_build_soong/commit/3fced42ccd8d3bd439d40e9f803cae4a8fd01c97
+
+# soong analysis: `Path is outside directory` for test_package host tests
+
+Error:
+```
+error: platform_testing/Android.bp:255:1: module "continuous_native_tests" variant "android_common": Path is outside directory: <OUT_DIR>/host/linux-x86/framework/<jar>
+```
+
+With an out-of-tree `OUT_DIR`, host module install paths do not share the
+productOut prefix, so ci_tests' zip generation is left with absolute paths
+that fail soong path validation.
+
+Solution:
+
+https://git.halogenos.org/halogenOS/android_build_soong/commit/5c1332b8d41f8049057498eeffbb64c72264a704
+
+https://git.halogenos.org/halogenOS/android_platform_testing/commit/51175bc6a66d1945b51416d42d107d7c6040ae27
+
+# soong analysis: `"platform_tests" depends on undefined module "CalendarTests"`
+
+Error:
+```
+error: platform_testing/Android.bp:21:1: "platform_tests" depends on undefined module "CalendarTests".
+```
+
+Happens when the AOSP Calendar app is removed from the manifest without a
+replacement. The Etar calendar app provides a test module named
+`CalendarTests` that satisfies the reference; alternatively drop the entry
+from platform_testing if no calendar app is shipped.
+
+Solution:
+
+https://git.halogenos.org/halogenOS/android_manifest/commit/797bcfcee349e8915758b8a75c024538fba7a9da
