@@ -27,7 +27,7 @@ Set `TARGET_GRALLOC_HANDLE_HAS_RESERVED_SIZE := true` in BoardConfig
 
 Related:
 
-https://git.halogenos.org/halogenOS/android_product_halogenOS/-/commit/b5da4d50707005bae4e1ffbf7e725c69558bd06c
+https://github.com/halogenOS/android_product_halogenOS/commit/b5da4d50707005bae4e1ffbf7e725c69558bd06c
 
 # HAL compatibility matrix errors
 
@@ -59,9 +59,9 @@ Add to `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` in BoardConfig.mk, or remove
 # `PalApi.h` not found
 
 A commit like this is needed:
-* https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/f8a213122f6251d3f80904e5a5755ff7adcb2d41
+* https://github.com/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/commit/f8a213122f6251d3f80904e5a5755ff7adcb2d41
 or
-* https://git.halogenos.org/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/-/commit/545c4e70c2655979500941950cae6d9af488cdb0
+* https://github.com/halogenOS/android_hardware_qcom-caf_sm8450_audio_primary-hal/commit/545c4e70c2655979500941950cae6d9af488cdb0
 
 # `ninja: error: mkdir(out/target/product/guacamole/vendor/odm/etc): No such file or directory`
 
@@ -170,7 +170,7 @@ bionic/libc/include/sched.h:99:8: error: redefinition of 'sched_param'
 1 error generated.
 ```
 
-Fix: https://git.halogenos.org/halogenOS/android_kernel_nothing_sm7325/-/commit/ca388de0e057986d5ff4d9e1351b2d148e00812a
+Fix: https://github.com/halogenOS/android_kernel_nothing_sm7325/commit/ca388de0e057986d5ff4d9e1351b2d148e00812a
 
 # Problems processing genfscon rules
 
