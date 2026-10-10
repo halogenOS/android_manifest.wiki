@@ -117,3 +117,50 @@ XOS queries the `IUdfpsExtension` HAL at runtime. The HAL proxy is lazily discov
 Common sepolicy is in `device/custom/sepolicy/`. See the README in each interface directory for porting.
 
 See [AIDL-HALs](AIDL-HALs) for implementation details.
+
+## Step 3: Settings overlay
+
+Settings resources that the device tree overrides go into a separate runtime resource overlay named `DTSettingsResTarget` (DT for device tree). The device's existing runtime resource overlays for Settings, such as the `*SettingsResTarget` packages from LineageOS device trees, stay as they are. The priority of `DTSettingsResTarget` is above theirs, so its values win where both set the same resource.
+
+`overlay/DTSettingsResTarget/Android.bp`:
+
+```
+runtime_resource_overlay {
+    name: "DTSettingsResTarget",
+    device_specific: true,
+}
+```
+
+`overlay/DTSettingsResTarget/AndroidManifest.xml`:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.android.settings.overlay.dt">
+    <overlay android:targetPackage="com.android.settings"
+             android:isStatic="true"
+             android:priority="400" />
+</manifest>
+```
+
+Add the overlay to `device.mk`:
+
+```makefile
+PRODUCT_PACKAGES += \
+    DTSettingsResTarget
+```
+
+The resources go into `overlay/DTSettingsResTarget/res/values/`.
+
+### Device maintainers
+
+The Android version screen shows the device maintainers from the string array `device_info_device_maintainers`. Settings ships the array empty, and the screen hides the row while the array is empty. Add one item for each maintainer. Settings shows each name on its own line, up to ten lines, and titles the row "Device maintainer" or "Device maintainers" by the number of items.
+
+`overlay/DTSettingsResTarget/res/values/arrays.xml`:
+
+```xml
+<resources>
+    <string-array name="device_info_device_maintainers" translatable="false">
+        <item>Your Name (your-username)</item>
+    </string-array>
+</resources>
+```
