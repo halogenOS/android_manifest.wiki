@@ -3,6 +3,8 @@
 This guide walks through porting a LineageOS (or similar) device tree to build with XOS. The process is done in steps — each section is one logical step.
 
 > For the legacy guide (XOS 9 and older), see [Porting from other ROMs (Legacy)](Porting-from-other-ROMs-(Legacy)).
+>
+> For XOS 17.0, see [Bringing up a device on XOS 17.0](Bringing-up-a-device-on-XOS-17.0).
 
 ## Prerequisites
 
