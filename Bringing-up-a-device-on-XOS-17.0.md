@@ -1,8 +1,7 @@
 # Bringing up a device on XOS 17.0
 
 Use this page to configure a device tree and diagnose a build that does not boot.
-[Porting from other ROMs](Porting-from-other-ROMs) describes the porting steps of earlier XOS versions. On XOS 17.0,
-name the product as described under [Product](#product).
+[Porting from other ROMs](Porting-from-other-ROMs) describes porting a LineageOS device tree to XOS 17.0.
 
 ## Product
 

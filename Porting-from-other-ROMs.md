@@ -1,11 +1,15 @@
 # Porting from other ROMs
 
-This guide walks through porting a LineageOS (or similar) device tree to build with XOS. The process is done in steps —
-each section is one logical step.
+This guide walks through porting a LineageOS (or similar) device tree to build with XOS 17.0. Each section is one
+logical step.
 
-> For the legacy guide (XOS 9 and older), see [Porting from other ROMs (Legacy)](<Porting-from-other-ROMs-(Legacy)>).
+> For XOS 16.2, see [Porting from other ROMs (16.2)](<Porting-from-other-ROMs-(16.2)>). For the legacy guide (XOS 9 and
+> older), see [Porting from other ROMs (Legacy)](<Porting-from-other-ROMs-(Legacy)>).
 >
-> For XOS 17.0, see [Bringing up a device on XOS 17.0](Bringing-up-a-device-on-XOS-17.0).
+> For device configuration and boot diagnosis on 17.0, see
+> [Bringing up a device on XOS 17.0](Bringing-up-a-device-on-XOS-17.0).
+>
+> For a summary of build system differences from 16.2, see [Changes from XOS 16.2](Changes-from-XOS-16.2).
 
 ## Prerequisites
 
@@ -14,104 +18,88 @@ each section is one logical step.
 
 ## Step 1: XOSify the device tree
 
-The first thing to do is adapt the device tree so the build system recognizes it as an XOS device. This is
-conventionally done in a single commit titled `<device>: XOSify`.
+Adapt the device tree so the build system recognizes it. This is conventionally done in a single commit titled
+`<device>: XOSify`.
 
 ### 1.1 Rename the product makefile
 
-Rename `lineage_<device>.mk` to `aosp_<device>.mk`. Inside the file, make two changes:
+Rename `lineage_<device>.mk` to `<device>.mk`. Name the product after the device. The build finds the device's
+`release/` directory and builds the version string from this name.
 
-**Change the product config inheritance** from LineageOS to XOS:
+**Change which product makefiles the device inherits.** Drop every `inherit-product` line for `vendor/lineage` or
+`product/custom`. Keep the AOSP and device inheritances (for example `core_64_bit.mk`, `full_base_telephony.mk`,
+`device.mk`). The device does not inherit the ROM layer. The stock AOSP product makefiles load it.
 
 ```makefile
-# Before
+# Before (LineageOS)
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-# After
-$(call inherit-product, $(CUSTOM_PRODUCT_DIR)/config/common_full_phone.mk)
+# After (XOS 17.0)
+# Line removed. Nothing replaces it.
 ```
 
-`$(CUSTOM_PRODUCT_DIR)` is set by the XOS build environment. Use the variable, not a hardcoded path.
-
-**Change the product name** from `lineage_` to `aosp_`:
+**Set the product name** without a prefix:
 
 ```makefile
 # Before
 PRODUCT_NAME := lineage_<device>
 
 # After
-PRODUCT_NAME := aosp_<device>
+PRODUCT_NAME := <device>
 ```
+
+The lunch target is `<device>-cp2a-<variant>`.
 
 ### 1.2 Update AndroidProducts.mk
 
-Point it to the renamed makefile:
+Set `PRODUCT_MAKEFILES` to the renamed makefile:
 
 ```makefile
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/aosp_<device>.mk
+    $(LOCAL_DIR)/<device>.mk
 ```
 
 ### 1.3 Rename the dependencies file
 
 Rename `lineage.dependencies` to `aosp.dependencies`.
 
-Add the **vendor blob repository** — LineageOS keeps vendor blobs in a separate organization (TheMuppets) so their
-dependencies files don't include them:
+Add the **vendor blob repository**:
 
 ```json
 [
   {
     "repository": "android_vendor_<manufacturer>_<device>",
     "target_path": "vendor/<manufacturer>/<device>",
-    "branch": "XOS-16.2"
+    "revision": "XOS-17.0"
   }
 ]
 ```
 
-Set `branch` to the current XOS version on all entries (roomservice defaults to the current branch, but being explicit
-avoids surprises).
+If the device uses a shared tree, that tree also needs its own `aosp.dependencies` with its vendor blob entry.
 
-If your device uses a shared/common tree (e.g. `sm8150-common`), that tree also needs its own `aosp.dependencies` with
-its vendor blob entry.
+Add a `<project path= remote= name= revision=/>` line for each repository to `.repo/local_manifests/roomservice.xml`.
 
 ### 1.4 Update BoardConfig.mk
 
-Replace `vendor/lineage/config/...` references with `$(CUSTOM_PRODUCT_DIR)/config/...`:
+Remove every `vendor/lineage/config/...` include. `vendor/lineage` does not exist in 17.0.
 
-```makefile
-# Before
--include vendor/lineage/config/BoardConfigReservedSize.mk
+Remove references to these files, which no longer exist:
 
-# After
--include $(CUSTOM_PRODUCT_DIR)/config/BoardConfigReservedSize.mk
-```
+- `BoardConfigReservedSize.mk`: set the reserved size of each partition in the device BoardConfig when needed.
+- `device_framework_matrix.xml`: the ROM includes the HAL compatibility matrices centrally.
 
-If `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` references `vendor/lineage/config/device_framework_matrix.xml`, remove
-that line — the HAL compatibility matrices are included centrally via `$(CUSTOM_PRODUCT_DIR)/config/common.mk`.
+### 1.5 Remove overlay-lineage/
 
-### 1.5 Remove `overlay-lineage/`
-
-Delete the `overlay-lineage/` directory if it exists, and remove its reference from `DEVICE_PACKAGE_OVERLAYS` in
-`device.mk`. These overlays target the LineageOS SDK which XOS doesn't ship.
+Delete the overlays that target the LineageOS SDK. Convert overlays for packages XOS ships (SystemUI, Aperture and
+similar) to runtime resource overlays as in Step 3, then delete the `overlay-lineage/` directory. Remove the
+`DEVICE_PACKAGE_OVERLAYS` entry for it in `device.mk`.
 
 Commit this as `<device>: XOSify`.
 
 ## Step 2: AIDL HALs
 
-XOS defines custom AIDL interfaces in `hardware/custom/interfaces/` that replace LineageOS build-time hacks with proper
-runtime HAL queries.
-
-### `custom.media.codec`
-
-**Replaces:**
-[`libstagefright: Conditionally disable thumbnail_block_model`](https://github.com/LineageOS/android_frameworks_av/commit/5cad1681747715c3267cf42a678bf6dd1df481d4)
-
-LineageOS uses a makefile flag (`TARGET_DISABLE_THUMBNAIL_BLOCK_MODEL`) that ifdefs out Codec2 block model support in
-`FrameDecoder.cpp`. This requires rebuilding `libstagefright` per device configuration.
-
-XOS queries the `ICodecFeatures` HAL at runtime to check `supportsThumbnailBlockModel()`. Devices provide a HAL
-implementation that returns the correct value — no framework rebuild needed.
+XOS defines custom AIDL interfaces in `hardware/custom/interfaces/` that replace LineageOS build-time workarounds with
+proper runtime HAL queries.
 
 ### `custom.hardware.biometrics.fingerprint.udfps`
 
@@ -127,21 +115,21 @@ own HAL service implementation instead of a static library.
 
 ### `custom.hardware.display.ltpo`
 
-**No LineageOS equivalent.** Controls LTPO panel refresh rates via skip frame mode (SFM). SurfaceFlinger discovers the
-HAL lazily and silently no-ops if absent.
+**LineageOS does not have an equivalent.** The HAL controls LTPO panel refresh rates via skip frame mode (SFM).
+SurfaceFlinger discovers the HAL lazily and skips it when the HAL is absent.
 
 ______________________________________________________________________
 
-Common sepolicy is in `device/custom/sepolicy/`. See the README in each interface directory for porting.
+Common sepolicy is in `device/custom/sepolicy/`.
 
 See [AIDL-HALs](AIDL-HALs) for implementation details.
 
 ## Step 3: Settings overlay
 
-Settings resources that the device tree overrides go into a separate runtime resource overlay named
-`DTSettingsResTarget` (DT for device tree). The device's existing runtime resource overlays for Settings, such as the
-`*SettingsResTarget` packages from LineageOS device trees, stay as they are. The priority of `DTSettingsResTarget` is
-above theirs, so its values win where both set the same resource.
+Settings resources overridden by the device tree go into a separate runtime resource overlay named `DTSettingsResTarget`
+(DT for device tree). The device's existing runtime resource overlays for Settings, such as the `*SettingsResTarget`
+packages from LineageOS device trees, do not change. The priority of `DTSettingsResTarget` is above theirs, so its
+values replace theirs where both set the same resource.
 
 `overlay/DTSettingsResTarget/Android.bp`:
 
