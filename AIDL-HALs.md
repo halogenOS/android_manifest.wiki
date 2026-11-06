@@ -7,8 +7,111 @@ Android Interface Definition Language (AIDL) is used to define interfaces for co
 AIDL HALs provide:
 - **Type-safe IPC** between framework and vendor code
 - **Stable ABI** through Vintf (Vendor Interface) stability guarantees
-- **Multi-language support** - C++, Java, Kotlin, and NDK backends
+- **Multi-language support** - C++, Java, Kotlin, Rust and NDK backends
 - **Callback support** for asynchronous notifications
+
+## Architecture of New Interfaces
+
+New stable AIDL interfaces follow a three-layer pattern. The interface definition, the framework service and the
+device HAL each own one part of the problem.
+
+**Interface definition** (`hardware/custom/interfaces`): AIDL files and the framework compatibility matrix. The
+interface defines what the system can ask for and what the HAL can report.
+
+**Framework service** (Kotlin): reads the user setting, converts it into the target defined by the interface, and
+publishes the target to the HAL through a flow. It publishes a target such as "keep the battery at 60%".
+
+**Device HAL** (Rust, in the device or device-family tree): receives the target and changes the hardware accordingly.
+It reads hardware state, writes to device-specific nodes, and applies whatever margins or transitions the hardware
+needs. Each device or device family provides its own HAL.
+
+### The Flow Pattern
+
+For a target the system wants a HAL to maintain, the framework does not call the HAL once per change. The HAL
+subscribes to a flow of targets.
+
+1. The framework calls `attach(flow)` on the HAL, passing a flow object.
+2. The HAL calls `flow.collect(collector)` with a collector that receives emitted values.
+3. The framework calls `collector.emit(value)` with the current target first, then again on each change.
+4. When the framework emits `null`, the HAL returns to default hardware behavior.
+5. The HAL uses only the latest emitted value.
+
+The HAL also reports capabilities through the interface. For charge limiting, the two capabilities are
+drain-and-hold (the device can discharge to the target level) and hold-only (the device can stop charging but cannot
+actively drain).
+
+#### AIDL sketch (charge limit example)
+
+```aidl
+package custom.hardware.health.charging;
+
+@VintfStability
+interface IChargeLimitFlow {
+    oneway void collect(IChargeLimitCollector collector);
+}
+
+@VintfStability
+oneway interface IChargeLimitCollector {
+    void emit(in @nullable ChargeLimitTarget target);
+}
+
+@VintfStability
+interface IChargeLimit {
+    void attach(IChargeLimitFlow flow);
+    ChargeLimitCapability report();
+}
+```
+
+`collect` and `emit` are `oneway`. A slow HAL never blocks the system service that publishes targets.
+
+### Problems the Flow Pattern Prevents
+
+**Lost target after HAL restart.** Without the flow, a one-off call is lost when the HAL process restarts. With the
+flow, the framework monitors the HAL binder and calls `attach` again. The first emission is always the current
+target.
+
+**Device left in a bad state after framework death.** The HAL monitors the flow binder for death. When the framework
+process dies, the HAL receives a death notification and returns to default hardware behavior.
+
+**Wrong state from relative toggling.** A HAL that flips a bit on each call can end up in the wrong state after two
+calls. The flow sends an absolute target every time. The HAL computes hardware state from the latest target and the
+measured state.
+
+**Framework reporting hardware events.** The HAL handles hardware events (battery uevents, charger state changes)
+without the framework.
+
+**Slow HAL blocking the system service.** All collector calls are `oneway`, so `emit` returns immediately. The
+system service is never blocked by a HAL that needs time to apply a change.
+
+### Language
+
+- **Interfaces**: stable VINTF AIDL, frozen per version. A change adds a new version.
+- **HAL implementations**: Rust, using the generated Rust backend.
+- **Framework code**: Kotlin.
+
+### Wiki Guide for Each Interface
+
+Every new interface has a wiki page with two sections.
+
+**Part 1: Making the HAL for a new device**
+
+1. Add the AIDL interface library as a dependency in the device tree build file.
+2. Write a Rust service that implements the HAL interface.
+3. Register the service in a VINTF manifest fragment in the device tree.
+4. Add an init `.rc` file that starts the service.
+5. Write the SELinux policy in the device SELinux directory.
+6. Implement `attach`: store the flow, call `collect` with a collector, and handle each emitted target by reading
+   hardware state and writing to device-specific nodes.
+7. Monitor the flow binder for death. Return to default hardware behavior when the framework dies.
+8. Report capabilities through `report`.
+
+**Part 2: Porting an existing HAL**
+
+1. Remove the old HAL service and VINTF entry from the device tree.
+2. Write the new Rust HAL following Part 1. Move device-specific logic into the new service.
+3. Update SELinux policy for the new service. Remove rules for the old one.
+4. Verify that the framework publishes the target, the HAL receives it through the flow, and the device reaches the
+   intended hardware state.
 
 ## AIDL File Types
 
@@ -71,6 +174,8 @@ Use `cc_binary` with:
 - Link against generated AIDL library: `<interface-name>-V<version>-ndk`
 
 ## C++ Implementation
+
+The patterns below apply to existing HALs written in C++, and new HAL implementations use Rust.
 
 ### Header Pattern
 
@@ -151,6 +256,9 @@ Defines how the service starts:
 4. Check for null and call methods through the pointer
 
 ## Callbacks (Asynchronous Notifications)
+
+Use register/unregister callbacks for events a HAL reports to the framework. For a target the system wants a HAL to
+maintain, use the flow pattern.
 
 ### Pattern
 
