@@ -60,7 +60,7 @@ public class FooService extends SystemService {
 }
 ```
 
-**Service name**: Use a fully-qualified namespace (e.g., `custom.system.service.charging`), not a bare name like `"battery"`. AOSP owns the short namespace.
+**Service name**: Use a fully-qualified namespace (e.g., `custom.health.charging.IChargingControlManager`), not a bare name like `"battery"`. AOSP owns the short namespace.
 
 ## SELinux
 
