@@ -16,7 +16,7 @@ New stable AIDL interfaces follow a three-layer pattern. The interface definitio
 device HAL each own one part of the problem.
 
 **Interface definition** (`hardware/custom/interfaces`): AIDL files and the framework compatibility matrix. The
-interface defines what the system can ask for and what the HAL can report.
+interface defines what the system can ask for.
 
 **Framework service** (Kotlin): reads the user setting, converts it into the target defined by the interface, and
 publishes the target to the HAL through a flow. It publishes a target such as "keep the battery at 60%".
@@ -36,10 +36,6 @@ subscribes to a flow of targets.
 4. When the framework emits `null`, the HAL returns to default hardware behavior.
 5. The HAL uses only the latest emitted value.
 
-The HAL also reports capabilities through the interface. For charge limiting, the two capabilities are
-drain-and-hold (the device can discharge to the target level) and hold-only (the device can stop charging but cannot
-actively drain).
-
 #### AIDL sketch (charge limit example)
 
 ```aidl
@@ -58,7 +54,6 @@ oneway interface IChargeLimitCollector {
 @VintfStability
 interface IChargeLimit {
     void attach(IChargeLimitFlow flow);
-    ChargeLimitCapability report();
 }
 ```
 
@@ -91,7 +86,7 @@ system service is never blocked by a HAL that needs time to apply a change.
 
 ### Wiki Guide for Each Interface
 
-Every new interface has a wiki page with two sections.
+Every new interface has a wiki page with two sections, such as [Charge-Limit-HAL](Charge-Limit-HAL).
 
 **Part 1: Making the HAL for a new device**
 
@@ -103,7 +98,6 @@ Every new interface has a wiki page with two sections.
 6. Implement `attach`: store the flow, call `collect` with a collector, and handle each emitted target by reading
    hardware state and writing to device-specific nodes.
 7. Monitor the flow binder for death. Return to default hardware behavior when the framework dies.
-8. Report capabilities through `report`.
 
 **Part 2: Porting an existing HAL**
 
