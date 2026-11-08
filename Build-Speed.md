@@ -87,9 +87,11 @@ Commits: [build/blueprint 01670cd].
 
 **Kernel rebuild checks.** The kernel step took over an hour with nothing to rebuild because git rehashed 78,000 files
 on the network mount. `core.checkStat=minimal` brought `git status` from two minutes to three seconds. Parallel reads
-cut the input check from nine to under four minutes.
+cut the input check from nine to under four minutes. The git state step listed all 78,700 kernel-tree files as inputs
+and ran find over the tree after each run, about 38 seconds each time. It now depends only on the four git files a
+commit, checkout or tag writes, and kbuild's own depfile catches edited sources.
 
-Commits: [build/custom f9b80b1], [build/custom 838a9f9], [build/custom cb42a29].
+Commits: [build/custom f9b80b1], [build/custom 838a9f9], [build/custom cb42a29], [build/custom 94c29b5].
 
 **Signing and packaging.** A no-change signing run still checked all 675,000 stored files. It now checks only the delta
 directory and derives the date from file mtimes. The target-files intermediate used full deflate. It now uses level 0,
@@ -160,6 +162,7 @@ Commits: [build/siso b13e27c], [build/siso 916a0f1], [build/soong f99b51c], [bui
 [build/custom f9b80b1]: https://git.halogenos.org/halogenOS/android_build_custom/commit/f9b80b1e5465fe7776423018a33dcac49d50a0d5
 [build/custom 838a9f9]: https://git.halogenos.org/halogenOS/android_build_custom/commit/838a9f9b0a3d4ffad53e65961efcfbc726139234
 [build/custom cb42a29]: https://git.halogenos.org/halogenOS/android_build_custom/commit/cb42a29da493dd9b61b7627ec9a657f351b53cd2
+[build/custom 94c29b5]: https://git.halogenos.org/halogenOS/android_build_custom/commit/94c29b52c6ba8ade4406fe044a08b3ae4adc2579
 [build/siso b13e27c]: https://git.halogenos.org/halogenOS/android_build_siso/commit/b13e27c530b3d4776487f8b8f9f3920950677051
 [build/siso 916a0f1]: https://git.halogenos.org/halogenOS/android_build_siso/commit/916a0f1cc85d1f57183cd5e1f36bf785a96f9a03
 [build/soong f99b51c]: https://git.halogenos.org/halogenOS/android_build_soong/commit/f99b51c453b203e61a0dd115be99acf61c62c2db
