@@ -350,3 +350,33 @@ from platform_testing if no calendar app is shipped.
 Solution:
 
 https://git.halogenos.org/halogenOS/android_manifest/commit/797bcfcee349e8915758b8a75c024538fba7a9da
+
+# soong bootstrap: `board_kernel_modules_vendor_dlkm` replaces install directory, PRODUCT_COPY_FILES conflict
+
+Error:
+```
+internal error: board_kernel_modules_vendor_dlkm (android_arm64_armv8-2a-dotprod_cortex-a76) replaces the install
+directory out/target/product/<device>/vendor_dlkm/lib/modules as a whole, and the PRODUCT_COPY_FILES entry
+"vendor/<vendor>/<device>/proprietary/vendor_dlkm/lib/modules/modules.blocklist:vendor_dlkm/lib/modules/modules.blocklist"
+copies a file there. Remove the entry, or copy the file into another directory.
+```
+
+The kernel module packaging installs `vendor_dlkm/lib/modules` as one directory, so no PRODUCT_COPY_FILES entry may
+copy a file into it. Device trees taken from other ROMs often extract a stock `modules.blocklist` and copy it there
+through `proprietary-files.txt`.
+
+Do not carry a blocklist. Find why the blocked modules are built at all and turn their kernel configs off, so they are
+never built. Then drop the blocklist from `proprietary-files.txt` and from the vendor tree, and drop the blocked modules
+from the device's module load list.
+
+Solution (kernel config, removing blocked modules at their source):
+
+https://git.halogenos.org/halogenOS/android_kernel_nothing_sm7325/commit/c42fa239984b482ba0fef989681649bcd9536df5
+
+Solution (device tree, blocklist out of extracted files):
+
+https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/212524d8b22142f1e8eaf253a6adf57610870c9b
+
+Solution (device tree, dropped modules out of load list):
+
+https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/1484deb50e18ffd69a0610baf5fdb396395e9717
