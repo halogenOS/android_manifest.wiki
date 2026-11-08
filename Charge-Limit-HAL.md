@@ -1,8 +1,8 @@
 # Charge Limit HAL
 
-The charge limit HAL keeps the battery at the level the user chose. The framework reads the setting and publishes a
-target through a flow. The device HAL receives the target and controls the charger hardware so the battery stays at
-that level.
+The charge limit HAL sets the charger so the battery stays at the level the user chose, or inside a band that starts
+at that level. The framework reads the settings and publishes a target through a flow. The device HAL receives the
+target and controls the charger hardware so the battery stays at that level or inside that band.
 
 The framework side is in `frameworks/base/services/charging` and requires no device work. A maintainer writes only
 the HAL, its init service, its VINTF fragment and its SELinux policy.
@@ -11,7 +11,7 @@ the HAL, its init service, its VINTF fragment and its SELinux policy.
 
 ### Interface
 
-The interface is `custom.hardware.health.charging.IChargeLimit` (version 1, frozen). It has one method:
+The interface is `custom.hardware.health.charging.IChargeLimit` (version 2, frozen). It has one method:
 
 ```aidl
 void attach(IChargeLimitFlow flow);
@@ -21,12 +21,20 @@ The system calls `attach` once the HAL registers, and again after every restart 
 `flow.collect(collector)` with a collector. The system calls `collector.emit(target)` with the current target first,
 then again on each change. A null target means the HAL returns to normal charging.
 
-`ChargeLimitTarget` carries a single `levelPercent` field, from 1 to 99.
+`ChargeLimitTarget` has two fields:
+
+- `levelPercent`: the limit, from 1 to 99.
+- `variationPercent`: the width of the band above the limit, from 0 to 100 minus `levelPercent`. The battery stays
+  between `levelPercent` and `levelPercent` plus `variationPercent`. With a limit of 60 and a variation of 2, the
+  battery stays between 60 and 62 %. A variation of 0 means the battery stays at the limit.
+
+Version 2 added `variationPercent`. A version 1 HAL skips the field, so the target is the limit alone. That limit lies
+inside the band.
 
 ### Build file
 
 Create a `rust_binary` in the device tree. The binary installs into `vendor/bin/hw` and depends on the AIDL library
-`custom.hardware.health.charging-V1-rust`. Add `libbinder_rs` for the binder runtime.
+`custom.hardware.health.charging-V2-rust`. Add `libbinder_rs` for the binder runtime.
 
 ```
 rust_binary {
@@ -38,7 +46,7 @@ rust_binary {
     crate_root: "src/main.rs",
     srcs: ["src/*.rs"],
     rustlibs: [
-        "custom.hardware.health.charging-V1-rust",
+        "custom.hardware.health.charging-V2-rust",
         "libbinder_rs",
     ],
 }
@@ -54,7 +62,7 @@ Declare the HAL in a manifest fragment so the framework discovers it.
 <manifest version="1.0" type="device">
     <hal format="aidl">
         <name>custom.hardware.health.charging</name>
-        <version>1</version>
+        <version>2</version>
         <fqname>IChargeLimit/default</fqname>
     </hal>
 </manifest>
@@ -140,13 +148,17 @@ target. The rules for the collector:
 - Use only the latest target. Earlier targets are superseded.
 - Monitor the flow binder for death (`link_to_death`). When the framework process dies, the HAL returns to normal
   charging.
-- The system sends only the target level. The HAL keeps its own margins: a hold band around the target (power the
-  phone without charging and without draining) and a drain mode when the battery is above the target. How wide the
+- The system sends the band. The HAL sets how the battery moves between the limit and the top of the band. It can
+  charge to the top and then allow the battery to fall back to the limit, or rest at one level inside the band for as
+  long as the hardware allows. Both paths stay within the target.
+- Read a variation outside 0 to 100 minus the limit as 0.
+- With a variation of 0, the band is the limit alone. The HAL applies its own margins around it: a hold mode (power the
+  phone without charging and without draining) and a drain mode when the battery is above the limit. How wide the
   margins are and which driver nodes implement each mode depend on the hardware.
 
 The controller reacts to two events: a new target from the flow, and a hardware change (a power supply uevent). On each
-event it reads the battery level, compares it to the target and sets the charger to charge, hold or drain. When the
-process exits, it restores normal charging.
+event it reads the battery level, compares it to the band of the target and sets the charger to charge, hold or drain.
+When the process exits, it restores normal charging.
 
 The controller limits every input the device has, cable and wireless alike. On a wireless pad, drain stops the inflow
 while the receiver keeps its link to the pad. The controller never ends the Qi power transfer, because some pads
@@ -185,9 +197,9 @@ service.
   the battery level to the target.
 - `charging_control_supports_limit` / `charging_control_limit_start_path` / `charging_control_limit_stop_path`: the
   old HAL wrote start and stop levels to sysfs. In the new HAL, the service computes when to charge and when to stop
-  from the single target level.
+  from the target level and its variation.
 - `charging_control_supports_deadline` / `charging_control_deadline_path`: deadline-based control is outside the scope
-  of the charge limit interface, which works with a level only.
+  of the charge limit interface, which works with battery levels only.
 
 After removing the old HAL, follow Part 1 to write the new one. The device-specific sysfs paths that the Soong
 config variables named go into the Rust service.
