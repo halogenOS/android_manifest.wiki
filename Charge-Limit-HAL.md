@@ -29,12 +29,12 @@ then again on each change. A null target means the HAL returns to normal chargin
   battery stays between 60 and 62 %. A variation of 0 means the battery stays at the limit.
 
 Version 2 added `variationPercent`. A version 1 HAL skips the field, so the target is the limit alone. That limit lies
-inside the band.
+inside the band. `libcharge_limit_hal` implements version 1, and the band applies once the library implements version 2.
 
 ### Build file
 
-Create a `rust_binary` in the device tree. The binary installs into `vendor/bin/hw` and depends on the AIDL library
-`custom.hardware.health.charging-V2-rust`. Add `libbinder_rs` for the binder runtime.
+Create a `rust_binary` in the device tree. The binary installs into `vendor/bin/hw` and depends on
+`libcharge_limit_hal`, the library that runs the service.
 
 ```
 rust_binary {
@@ -45,24 +45,20 @@ rust_binary {
     vintf_fragments: ["custom.hardware.health.charging-service.<device>.xml"],
     crate_root: "src/main.rs",
     srcs: ["src/*.rs"],
-    rustlibs: [
-        "custom.hardware.health.charging-V2-rust",
-        "libbinder_rs",
-    ],
+    rustlibs: ["libcharge_limit_hal"],
 }
 ```
 
-Add other crates as the implementation needs them (async runtime, uevent listener, logging).
-
 ### VINTF fragment
 
-Declare the HAL in a manifest fragment so the framework discovers it.
+Declare the HAL in a manifest fragment so the framework discovers it. The version in the fragment must match the AIDL
+version linked by `libcharge_limit_hal`.
 
 ```xml
 <manifest version="1.0" type="device">
     <hal format="aidl">
         <name>custom.hardware.health.charging</name>
-        <version>2</version>
+        <version>1</version>
         <fqname>IChargeLimit/default</fqname>
     </hal>
 </manifest>
@@ -130,40 +126,47 @@ charger control node of the hardware.
 /vendor/bin/hw/custom\.hardware\.health\.charging-service\.<device>    u:object_r:hal_custom_hardware_health_charging_default_exec:s0
 ```
 
-If the HAL listens for kernel uevents, allow the netlink socket:
+The library listens for kernel uevents. Allow the netlink socket:
 
 ```
 allow hal_custom_hardware_health_charging_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
 ```
 
-### Implementing the service
+### Implementing the charger
 
-Register the binder service with the descriptor `custom.hardware.health.charging.IChargeLimit/default`, then start
-the binder thread pool.
+The library `libcharge_limit_hal` in `hardware/custom/interfaces/health/charging/aidl/default` registers the service and
+collects the targets emitted by the flow. It follows the battery level through power supply uevents and returns to
+normal charging when the HAL stops. The library reads the battery level from `/sys/class/power_supply/battery/capacity`.
+The device must expose its battery power supply as `battery`. The device implements `charge_limit_hal::Charger` and
+calls `serve` with it:
 
-The `attach` implementation stores the flow and calls `flow.collect(collector)`. The collector receives each emitted
-target. The rules for the collector:
+```rust
+pub trait Charger {
+    fn set(&mut self, mode: ChargeMode) -> Result<(), Error>;
+}
+```
 
-- A null target means normal charging. Return the hardware to whatever state it has without a limit.
-- Use only the latest target. Earlier targets are superseded.
-- Monitor the flow binder for death (`link_to_death`). When the framework process dies, the HAL returns to normal
-  charging.
-- The system sends the band. The HAL sets how the battery moves between the limit and the top of the band. It can
-  charge to the top and then allow the battery to fall back to the limit, or rest at one level inside the band for as
-  long as the hardware allows. Both paths stay within the target.
-- Read a variation outside 0 to 100 minus the limit as 0.
-- With a variation of 0, the band is the limit alone. The HAL applies its own margins around it: a hold mode (power the
-  phone without charging and without draining) and a drain mode when the battery is above the limit. How wide the
-  margins are and which driver nodes implement each mode depend on the hardware.
+```rust
+fn main() -> ExitCode {
+    charge_limit_hal::serve(DeviceCharger::new())
+}
+```
 
-The controller reacts to two events: a new target from the flow, and a hardware change (a power supply uevent). On each
-event it reads the battery level, compares it to the band of the target and sets the charger to charge, hold or drain.
-When the process exits, it restores normal charging.
+The library calls `set` on each new target and each power supply uevent. When the HAL stops, it calls `set` with
+`ChargeMode::Charge`. The modes:
 
-The controller limits every input the device has, cable and wireless alike. On a wireless pad, drain stops the inflow
-while the receiver keeps its link to the pad. The controller never ends the Qi power transfer, because some pads
-restart only after the phone is lifted off the surface. A limit built on ending the transfer can leave the phone
-draining below the target with no way to resume.
+- `Charge`: the charger charges the battery.
+- `Hold`: the charger powers the phone without charging the battery.
+- `Drain`: the phone runs on battery while the charger is plugged in.
+
+Which driver nodes implement each mode depends on the hardware. `charge_limit_hal::sysfs` has `Attribute` for nodes with
+a numeric value and `Switch` for nodes with a 0-or-1 value. `Switch::set` writes only when the value changes. When a
+node fails, `set` returns the error, and the next power supply uevent calls `set` again.
+
+The charger limits every input of the device, cable and wireless alike. On a wireless pad, drain stops the inflow while
+the receiver still has its link to the pad. The charger never ends the Qi power transfer, because some pads restart only
+after the phone is lifted off the surface. A limit built on ending the transfer can leave the phone draining below the
+target with no way to resume.
 
 ## Part 2: Porting from the LineageOS Charging Control HAL
 
@@ -187,19 +190,19 @@ continuously instead of writing a node once.
 
 ### Mapping old configuration to the new HAL
 
-The old HAL exposed its hardware access through Soong config variables. In the new HAL, that logic moves into the Rust
-service.
+The old HAL exposed its hardware access through Soong config variables. In the new HAL, the library compares the battery
+level with the target, and the `Charger` implemented by the device maps the three modes to driver nodes.
 
-- `charging_control_charging_path`: the sysfs node that enables or disables charging. In the new HAL, the service
-  reads and writes this node directly in Rust.
+- `charging_control_charging_path`: the sysfs node that enables or disables charging. In the new HAL, the charger of the
+  device reads and writes this node.
 - `charging_control_supports_toggle` / `charging_control_supports_bypass`: the old HAL toggled charging on or off and
   optionally bypassed the battery. The new HAL does the same through its charge/hold/drain modes, chosen by comparing
   the battery level to the target.
-- `charging_control_supports_limit` / `charging_control_limit_start_path` / `charging_control_limit_stop_path`: the
-  old HAL wrote start and stop levels to sysfs. In the new HAL, the service computes when to charge and when to stop
-  from the target level and its variation.
+- `charging_control_supports_limit` / `charging_control_limit_start_path` / `charging_control_limit_stop_path`: the old
+  HAL wrote start and stop levels to sysfs. In the new HAL, the library compares the battery level with the target and
+  sets the charger to `Charge`, `Hold` or `Drain`.
 - `charging_control_supports_deadline` / `charging_control_deadline_path`: deadline-based control is outside the scope
   of the charge limit interface, which works with battery levels only.
 
-After removing the old HAL, follow Part 1 to write the new one. The device-specific sysfs paths that the Soong
-config variables named go into the Rust service.
+After removing the old HAL, follow Part 1 to write the new one. The device-specific sysfs paths from the Soong config
+variables go into the `Charger` implementation.
