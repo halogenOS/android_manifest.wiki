@@ -5,7 +5,7 @@ at that level. The framework reads the settings and publishes a target through a
 target and controls the charger hardware so the battery stays at that level or inside that band.
 
 The framework side is in `frameworks/base/services/charging` and requires no device work. A maintainer writes only
-the HAL, its init service, its VINTF fragment and its SELinux policy.
+the HAL, its init service and its SELinux policy.
 
 ## Part 1: Making the HAL for a New Device
 
@@ -29,7 +29,7 @@ then again on each change. A null target means the HAL returns to normal chargin
   battery stays between 60 and 62 %. A variation of 0 means the battery stays at the limit.
 
 Version 2 added `variationPercent`. A version 1 HAL skips the field, so the target is the limit alone. That limit lies
-inside the band. `libcharge_limit_hal` implements version 1, and the band applies once the library implements version 2.
+inside the band. `libcharge_limit_hal` implements version 2.
 
 ### Build file
 
@@ -42,7 +42,7 @@ rust_binary {
     relative_install_path: "hw",
     vendor: true,
     init_rc: ["custom.hardware.health.charging-service.<device>.rc"],
-    vintf_fragments: ["custom.hardware.health.charging-service.<device>.xml"],
+    vintf_fragment_modules: ["custom.hardware.health.charging-service.xml"],
     crate_root: "src/main.rs",
     srcs: ["src/*.rs"],
     rustlibs: ["libcharge_limit_hal"],
@@ -51,18 +51,9 @@ rust_binary {
 
 ### VINTF fragment
 
-Declare the HAL in a manifest fragment so the framework discovers it. The version in the fragment must match the AIDL
-version linked by `libcharge_limit_hal`.
-
-```xml
-<manifest version="1.0" type="device">
-    <hal format="aidl">
-        <name>custom.hardware.health.charging</name>
-        <version>1</version>
-        <fqname>IChargeLimit/default</fqname>
-    </hal>
-</manifest>
-```
+`libcharge_limit_hal` has a manifest fragment that declares the HAL, so the framework discovers it. The fragment is the
+`vintf_fragment` module `custom.hardware.health.charging-service.xml` next to the library. It declares the AIDL version
+the library links. The binary lists it in `vintf_fragment_modules`, as in the build file above.
 
 ### Init service
 
@@ -158,6 +149,12 @@ The library calls `set` on each new target and each power supply uevent. When th
 - `Charge`: the charger charges the battery.
 - `Hold`: the charger powers the phone without charging the battery.
 - `Drain`: the phone runs on battery while the charger is plugged in.
+
+The library sets `Drain` above the band and `Hold` at its top. Below the top, the library sets `Charge` when the battery
+is at the bottom of the band or lower, or when the last mode was `Charge`. The last mode is `Charge` after the battery
+drops to the bottom, at the start of the HAL and when a target replaces normal charging. Otherwise the library sets
+`Hold`. The battery stays at the top and charges again from the bottom. The charger switches less often than it would
+for a single level. With a variation of 0, the library sets `Charge` below the limit, `Hold` at it and `Drain` above it.
 
 Which driver nodes implement each mode depends on the hardware. `charge_limit_hal::sysfs` has `Attribute` for nodes with
 a numeric value and `Switch` for nodes with a 0-or-1 value. `Switch::set` writes only when the value changes. When a
