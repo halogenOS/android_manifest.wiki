@@ -148,6 +148,11 @@ The controller reacts to two events: a new target from the flow, and a hardware 
 event it reads the battery level, compares it to the target and sets the charger to charge, hold or drain. When the
 process exits, it restores normal charging.
 
+The controller limits every input the device has, cable and wireless alike. On a wireless pad, drain stops the inflow
+while the receiver keeps its link to the pad. The controller never ends the Qi power transfer, because some pads
+restart only after the phone is lifted off the surface. A limit built on ending the transfer can leave the phone
+draining below the target with no way to resume.
+
 ## Part 2: Porting from the LineageOS Charging Control HAL
 
 The LineageOS HAL is `vendor.lineage.health.IChargingControl`. It uses a different model: the framework calls
