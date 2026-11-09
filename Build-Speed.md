@@ -71,10 +71,26 @@ open-addressing table cut about 12%.
 
 Commits: [build/kati 1265c82], [build/kati c726778].
 
+**Kati allocator overhead.** A CPU profile of the main Kati run showed about 12 % of its time in the glibc allocator.
+ckati now links mimalloc. Measured on two guacamole builds with Kati evaluation forced: the main Kati run dropped from
+213.3 s to 198.5 s wall time (7 % less) and evaluation from 152.8 s to 138.2 s. Peak memory rose from 19.48 GB to
+19.85 GB (1.9 %). Kati runs before the build steps start, so the increase does not add to the memory peak of the build.
+
+Commits: [external/xos 5d97bf8].
+
 **Sandboxed step reruns.** A change to sbox reran 110,000 steps because each overwrote its outputs with a new mtime.
 Sandboxed rules now pass `--write-if-changed` and are marked restat.
 
 Commits: [build/soong af86ccb].
+
+**Jarjar class renaming.** Soong renamed classes inside jars with jarjar, a Java tool built on ASM that started a JVM
+for each step. In a guacamole build, 990 of 1,007 jarjar steps had rule files with only exact class renames, such as
+aconfig flag classes moved to a hidden package. A Rust tool, rename_classes, now handles those 990 steps; the 17 steps
+with wildcard rules still run jarjar. Measured on 59 Settings jar shards run sequentially with files in memory: jarjar
+took 67.7 CPU-seconds and 56.9 s wall time, rename_classes took 0.07 CPU-seconds and 1.2 s wall time. The
+framework-minus-apex jar also stopped renaming its header jar a second time.
+
+Commits: [build/soong 287c5a5], [build/soong d4acfa8], [build/soong 9cf4211].
 
 **Copy and link overhead.** Copy steps ran a shell at 3.4 seconds each for a few kilobytes. siso now copies in-process.
 SDK links depended on the full NDK copy set; they now reference stubs where Soong built them.
@@ -168,3 +184,7 @@ Commits: [build/siso b13e27c], [build/siso 916a0f1], [build/soong f99b51c], [bui
 [build/soong f99b51c]: https://git.halogenos.org/halogenOS/android_build_soong/commit/f99b51c453b203e61a0dd115be99acf61c62c2db
 [build/make a17e64d]: https://git.halogenos.org/halogenOS/android_build_make/commit/a17e64d254793f3bcdb45084af7b49535fa838a3
 [external/xos 26a624e]: https://git.halogenos.org/halogenOS/android_external_xos/commit/26a624ecc075ea545b6852b71cd100ea36cdabcd
+[build/soong 287c5a5]: https://git.halogenos.org/halogenOS/android_build_soong/commit/287c5a53555bb633720f066a20f9b0251d4431f1
+[build/soong d4acfa8]: https://git.halogenos.org/halogenOS/android_build_soong/commit/d4acfa8082a94d274a02ee2ea48d80bfc7e8f1d5
+[build/soong 9cf4211]: https://git.halogenos.org/halogenOS/android_build_soong/commit/9cf421101da582859eba653b85911e6eab1d10eb
+[external/xos 5d97bf8]: https://git.halogenos.org/halogenOS/android_external_xos/commit/5d97bf80313991232443ca040d70ec71a2ff64b1
