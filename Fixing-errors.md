@@ -56,6 +56,32 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += hardware/qcom-caf/common/vendor_fr
 **Device-specific HALs**:
 Add to `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` in BoardConfig.mk, or remove the HAL from your device manifest if it's not actually used.
 
+# Kernel VINTF check fails during OTA packaging
+
+`check_target_files_vintf` can show two kinds of kernel error at build time.
+
+The first means the framework compatibility matrix at that FCM level has no requirement fragment for the kernel version:
+
+```
+No kernel entry found for kernel version 5.4 at kernel FCM version 7
+```
+
+The second shows kernel configs the defconfig does not set, such as `CONFIG_NET_ACT_BPF`, `CONFIG_NET_ACT_POLICE`,
+`CONFIG_NET_CLS_MATCHALL` or `CONFIG_NET_SCH_TBF`.
+
+This check runs for every device. Do not set `PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false` and do not patch
+the release tools to skip the kernel half. Fix the cause instead.
+
+**Missing kernel version entry**: the requirement fragments for that kernel version and Android release belong in
+`kernel/configs`, and the matrix level in `hardware/interfaces` lists them.
+
+- https://git.halogenos.org/halogenOS/android_kernel_configs/commit/7a4b8a57a38dae6e9a6f37d7972dacd1bd179c82
+- https://git.halogenos.org/halogenOS/android_hardware_interfaces/commit/a8f69aaa3ed8e2f6b60e7d254251651fb3c504e0
+
+**Missing kernel configs**: regenerate or extend the kernel defconfig so it meets the requirements at its FCM level.
+
+- https://git.halogenos.org/halogenOS/android_kernel_nothing_sm7325/commit/b333ff407c7e6252001b1c96ee30e973a88fc122
+
 # `PalApi.h` not found
 
 A commit like this is needed:
