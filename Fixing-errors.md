@@ -375,8 +375,8 @@ https://git.halogenos.org/halogenOS/android_kernel_nothing_sm7325/commit/c42fa23
 
 Solution (device tree, blocklist out of extracted files):
 
-https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/212524d8b22142f1e8eaf253a6adf57610870c9b
+https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/024bfec4e81aa096c6ddf58e41e531a68f12ec50
 
 Solution (device tree, dropped modules out of load list):
 
-https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/1484deb50e18ffd69a0610baf5fdb396395e9717
+https://git.halogenos.org/halogenOS/android_device_nothing_Spacewar/commit/7df802bb239c96647a9684dcb34e5f28ec4d56b6
