@@ -78,6 +78,10 @@ ckati now links mimalloc. Measured on two guacamole builds with Kati evaluation 
 
 Commits: [external/xos 5d97bf8].
 
+**Kati find-output ordering.** Kati regenerated the Ninja file when rewriting a file changed the order in which find
+listed names, even though the set of names was unchanged. The stamp check now compares find output as a set of words.
+Adding or removing a file still triggers regeneration.
+
 **Sandboxed step reruns.** A change to sbox reran 110,000 steps because each overwrote its outputs with a new mtime.
 Sandboxed rules now pass `--write-if-changed` and are marked restat.
 
