@@ -133,7 +133,7 @@ calls `serve` with it:
 
 ```rust
 pub trait Charger {
-    fn set(&mut self, mode: ChargeMode) -> Result<(), Error>;
+    fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<(), Error>;
 }
 ```
 
@@ -144,7 +144,9 @@ fn main() -> ExitCode {
 ```
 
 The library calls `set` on each new target and each power supply uevent. When the HAL stops, it calls `set` with
-`ChargeMode::Charge`. The modes:
+`ChargeMode::Charge`. `reason` is `SetReason::Target` for a new target, at the start and at the stop of the HAL. It is
+`SetReason::PowerSupply` with the name of the supply for a power supply uevent, and `SetReason::UnknownPowerSupply` when
+the kernel dropped uevents or a uevent came without a supply name. The modes:
 
 - `Charge`: the charger charges the battery.
 - `Hold`: the charger powers the phone without charging the battery.
@@ -158,12 +160,13 @@ for a single level. With a variation of 0, the library sets `Charge` below the l
 
 Which driver nodes implement each mode depends on the hardware. `charge_limit_hal::sysfs` has `Attribute` for nodes with
 a numeric value and `Switch` for nodes with a 0-or-1 value. `Switch::set` writes only when the value changes. When a
-node fails, `set` returns the error, and the next power supply uevent calls `set` again.
+node fails, `set` returns the error, and the next power supply uevent calls `set` again, with the reason of that uevent.
+To log an `Error`, `charge_limit_hal::describe(&error)` returns its text followed by every error that caused it.
 
 The charger limits every input of the device, cable and wireless alike. On a wireless pad, drain stops the inflow while
-the receiver still has its link to the pad. The charger never ends the Qi power transfer, because some pads restart only
-after the phone is lifted off the surface. A limit built on ending the transfer can leave the phone draining below the
-target with no way to resume.
+the receiver still has its link to the pad. Some pads restart the Qi power transfer only after the phone is lifted off
+the surface. A charger that switches off the receiver must read whether the link survived, and use `Hold` when it did
+not. Otherwise the phone can keep draining below the target with no way to resume.
 
 ## Part 2: Porting from the LineageOS Charging Control HAL
 
