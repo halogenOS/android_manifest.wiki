@@ -59,6 +59,19 @@ interface IChargeLimit {
 
 `collect` and `emit` are `oneway`. A slow HAL never blocks the system service that publishes targets.
 
+### State Reported by the HAL
+
+Where the system needs what the HAL applied, such as the mode the charger is in, the HAL publishes it through a second
+flow in the opposite direction.
+
+1. The interface has a method that returns the flow, such as `IChargeModeFlow getModeFlow()`.
+2. The framework calls `collect(collector)` on that flow each time the HAL registers.
+3. The HAL calls `collector.emit(value)` with the current state first, then again on each change. Only the latest
+   collector receives values.
+4. A null value means the state is unknown. The framework also reads the state as unknown once the HAL dies.
+
+These `collect` and `emit` calls are `oneway` as well, so neither side blocks the other.
+
 ### Problems the Flow Pattern Prevents
 
 **Lost target after HAL restart.** Without the flow, a one-off call is lost when the HAL process restarts. With the
