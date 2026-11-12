@@ -4,17 +4,19 @@ The charge limit HAL sets the charger so the battery stays at the level the user
 at that level. The framework reads the settings and publishes a target through a flow. The device HAL receives the
 target and controls the charger hardware so the battery stays at that level or inside that band.
 
-The framework side is in `frameworks/base/services/charging` and requires no device work. A maintainer writes only
-the HAL, its init service and its SELinux policy.
+The framework side is in `frameworks/base/services/charging` and requires no device work. It also collects the mode
+the HAL applied, which the battery icon shows. A maintainer writes only the HAL, its init service and its SELinux
+policy.
 
 ## Part 1: Making the HAL for a New Device
 
 ### Interface
 
-The interface is `custom.hardware.health.charging.IChargeLimit` (version 2, frozen). It has one method:
+The interface is `custom.hardware.health.charging.IChargeLimit` (version 3, frozen). It has two methods:
 
 ```aidl
 void attach(IChargeLimitFlow flow);
+IChargeModeFlow getModeFlow();
 ```
 
 The system calls `attach` once the HAL registers, and again after every restart of the HAL. The HAL calls
@@ -28,8 +30,19 @@ then again on each change. A null target means the HAL returns to normal chargin
   between `levelPercent` and `levelPercent` plus `variationPercent`. With a limit of 60 and a variation of 2, the
   battery stays between 60 and 62 %. A variation of 0 means the battery stays at the limit.
 
+`getModeFlow` returns the flow of the modes the HAL set the charger to. The system calls `collect(collector)` on it
+after each registration of the HAL. The HAL calls `collector.emit(report)` with the current mode first, then again on
+each change. Each `collect` replaces the collector of the call before. `ChargeModeReport` has two fields:
+
+- `mode`: `CHARGE`, `HOLD` or `DRAIN`.
+- `chargerPresent`: in `DRAIN`, whether a cable or pad is connected. It is false in the other modes, and where the
+  device cannot read it.
+
+A null report means the mode is unknown: the HAL has not set the charger yet, or setting it failed.
+
 Version 2 added `variationPercent`. A version 1 HAL skips the field, so the target is the limit alone. That limit lies
-inside the band. `libcharge_limit_hal` implements version 2.
+inside the band. Version 3 added `getModeFlow`. The system collects modes only from a version 3 HAL, and the battery
+icon shows the stock state with an older one. `libcharge_limit_hal` implements version 3.
 
 ### Build file
 
@@ -133,7 +146,7 @@ calls `serve` with it:
 
 ```rust
 pub trait Charger {
-    fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<(), Error>;
+    fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<AppliedMode, Error>;
 }
 ```
 
@@ -160,13 +173,27 @@ for a single level. With a variation of 0, the library sets `Charge` below the l
 
 Which driver nodes implement each mode depends on the hardware. `charge_limit_hal::sysfs` has `Attribute` for nodes with
 a numeric value and `Switch` for nodes with a 0-or-1 value. `Switch::set` writes only when the value changes. When a
-node fails, `set` returns the error, and the next power supply uevent calls `set` again, with the reason of that uevent.
-To log an `Error`, `charge_limit_hal::describe(&error)` returns its text followed by every error that caused it.
+node fails, `set` returns the error, and the next power supply uevent calls `set` again, with the reason from that
+uevent. The library then reports the mode as unknown until a call succeeds. To log an `Error`,
+`charge_limit_hal::describe(&error)` returns its text followed by every error that caused it.
+
+`set` returns the mode the hardware followed, and the library publishes it through the mode flow. It can differ from
+`mode`, for example `Hold` where the charger cannot drain. `AppliedMode` is `Charge`, `Hold` or
+`Drain { charger_present }`:
+
+- `charger_present` is true while a cable or pad is connected, also when the charger switched off the input it is
+  connected to. The battery broadcast then reports the phone as unplugged, and the battery icon reads the charger from
+  this field.
+- It is false where the device cannot read it, such as a cable on an input that is switched off and reports no
+  presence.
+
+`AppliedMode::from(mode)` returns the mode as followed, with `charger_present` false in `Drain`. A device that reads
+whether a charger is connected builds `Drain` itself.
 
 The charger limits every input of the device, cable and wireless alike. On a wireless pad, drain stops the inflow while
 the receiver still has its link to the pad. Some pads restart the Qi power transfer only after the phone is lifted off
 the surface. A charger that switches off the receiver must read whether the link survived, and use `Hold` when it did
-not. Otherwise the phone can keep draining below the target with no way to resume.
+not, returning `AppliedMode::Hold` then. Otherwise the phone can keep draining below the target with no way to resume.
 
 ## Part 2: Porting from the LineageOS Charging Control HAL
 
@@ -205,4 +232,4 @@ level with the target, and the `Charger` implemented by the device maps the thre
   of the charge limit interface, which works with battery levels only.
 
 After removing the old HAL, follow Part 1 to write the new one. The device-specific sysfs paths from the Soong config
-variables go into the `Charger` implementation.
+variables go into the `Charger` implementation, which returns the applied mode from each call of `set`.
