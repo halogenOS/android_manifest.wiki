@@ -8,7 +8,7 @@ AIDL HALs provide:
 - **Type-safe IPC** between framework and vendor code
 - **Stable ABI** through Vintf (Vendor Interface) stability guarantees
 - **Multi-language support** - C++, Java, Kotlin, Rust and NDK backends
-- **Callback support** for asynchronous notifications
+- **Flows** for asynchronous notifications
 
 ## Architecture of New Interfaces
 
@@ -70,7 +70,8 @@ flow in the opposite direction.
    collector receives values.
 4. A null value means the state is unknown. The framework also reads the state as unknown once the HAL dies.
 
-These `collect` and `emit` calls are `oneway` as well, so neither side blocks the other.
+These `collect` and `emit` calls are `oneway` as well, so neither side blocks the other. The framework implements the
+collector as a class that inherits from `BnChargeModeCollector` and overrides `emit`.
 
 ### Problems the Flow Pattern Prevents
 
@@ -262,21 +263,13 @@ Defines how the service starts:
 3. Use `IXxx::fromBinder()` to get typed interface
 4. Check for null and call methods through the pointer
 
-## Callbacks (Asynchronous Notifications)
+## Asynchronous Notifications
 
-Use register/unregister callbacks for events a HAL reports to the framework. For a target the system wants a HAL to
-maintain, use the flow pattern.
-
-### Pattern
-
-1. Define callback interface (e.g., `IFooCallback`)
-2. Main interface has `registerCallback()` and `unregisterCallback()` methods
-3. Client implements callback, server stores reference and calls methods on events
-4. Use `oneway` for callback methods to avoid blocking
-
-### Client Implementation
-
-Inherit from `BnFooCallback` and override methods. Register with service after getting it.
+A HAL reports events and state to the framework through a flow, as described in
+[State Reported by the HAL](#state-reported-by-the-hal). A target the system wants a HAL to maintain goes to the HAL
+through a flow as well, see [The Flow Pattern](#the-flow-pattern). The interfaces do not offer register/unregister or
+add/remove method pairs for a listener, callback or observer, such as `registerCallback()`/`unregisterCallback()`, and
+do not offer `I*Callback`, `I*Listener` or `I*Observer` interfaces.
 
 ## Exception Handling
 
@@ -358,7 +351,7 @@ Complex configuration passed as a parcelable containing multiple fields.
 
 ### Event Notifications
 
-Register callback to receive unsolicited events from HAL.
+A HAL reports events through a flow, see [Asynchronous Notifications](#asynchronous-notifications).
 
 ## Debugging
 
