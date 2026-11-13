@@ -82,6 +82,13 @@ Commits: [external/xos 5d97bf8].
 listed names, even though the set of names was unchanged. The stamp check now compares find output as a set of words.
 Adding or removing a file still triggers regeneration.
 
+**Module Ninja file partitioning.** Soong sorted all modules and wrote build actions into ten Ninja files. A rerun
+rewrote the ten files, 9.4 GiB in total. Each module now goes into the Ninja file for the first two directory levels of
+the Android.bp that defines it. Soong writes a file only when the content has changed, so a rerun on unchanged inputs
+writes 0 files.
+
+Commits: [build/blueprint 097cc9d], [build/blueprint 6dfddba].
+
 **Sandboxed step reruns.** A change to sbox reran 110,000 steps because each overwrote its outputs with a new mtime.
 Sandboxed rules now pass `--write-if-changed` and are marked restat.
 
@@ -179,6 +186,8 @@ Commits: [build/siso b13e27c], [build/siso 916a0f1], [build/soong f99b51c], [bui
 [build/make 2738756]: https://git.halogenos.org/halogenOS/android_build_make/commit/27387565fccd38d29d95c7cbd18a3725e22b24a7
 [build/siso 33dd0cf]: https://git.halogenos.org/halogenOS/android_build_siso/commit/33dd0cff22b8bb6937bb9618bb698447c7439c5f
 [build/blueprint 01670cd]: https://git.halogenos.org/halogenOS/android_build_blueprint/commit/01670cd298d7fd4fe42ccddc28faa03affb8c1ec
+[build/blueprint 097cc9d]: https://git.halogenos.org/halogenOS/android_build_blueprint/commit/097cc9dee5e176517aa9fec1739fd20737d1e6eb
+[build/blueprint 6dfddba]: https://git.halogenos.org/halogenOS/android_build_blueprint/commit/6dfddba2c35ca6459a29db31a6c459c80df27054
 [build/custom f9b80b1]: https://git.halogenos.org/halogenOS/android_build_custom/commit/f9b80b1e5465fe7776423018a33dcac49d50a0d5
 [build/custom 838a9f9]: https://git.halogenos.org/halogenOS/android_build_custom/commit/838a9f9b0a3d4ffad53e65961efcfbc726139234
 [build/custom cb42a29]: https://git.halogenos.org/halogenOS/android_build_custom/commit/cb42a29da493dd9b61b7627ec9a657f351b53cd2
