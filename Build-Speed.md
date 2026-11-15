@@ -122,10 +122,28 @@ Commits: [build/custom f9b80b1], [build/custom 838a9f9], [build/custom cb42a29],
 
 **Signing and packaging.** A no-change signing run still checked all 675,000 stored files. It now checks only the delta
 directory and derives the date from file mtimes. The target-files intermediate used full deflate. It now uses level 0,
-and the final package stays compressed.
+and the final package stays compressed. Even when every step was up to date, siso recorded the size and mtime of every
+main-build file before and after signing to detect a step that changed one, about four minutes each way. It now records
+them only when a signing step runs a command, dropping an unchanged signing run from about ten minutes to two and a
+half.
 
 Commits: [build/siso b13e27c], [build/siso 916a0f1], [build/soong f99b51c], [build/soong f0d9121], [build/make a17e64d],
-[external/xos 26a624e].
+[external/xos 26a624e], [build/siso a429673].
+
+**API stubs after a method body edit.** Metalava builds the API stubs and signature files of every `droidstubs` module
+from its sources. An edit inside a method body of a framework source reran every metalava run that reads the source,
+although stubs do not contain method bodies and the outputs did not change. Metalava now reads a copy of the sources
+written by `strip-method-bodies`, a Kotlin tool built on javaparser, which empties the method and constructor bodies.
+The copy contains the bodies read by metalava: those of a method with a synchronized block, reported by API lint, and
+of a method returning a typedef, where metalava checks the returned constants against the typedef. The tool rewrites a
+copy only when its content changes. So an edit inside a body not read by metalava runs the copy rule once per stub
+module and does not rerun metalava. An API edit still reruns metalava.
+
+**Compliance database import.** `compliance_metadata_import` writes `compliance-metadata.db`, read by the NOTICE files
+and the SBOM. It wrote each table unsorted into the database file, copied it sorted into a second table and let
+`auto_vacuum` move the pages after dropping the first. For 277 MB of input that wrote 3.4 GB for a 330 MB database and
+took 446 seconds in a full build. The importer now sorts the lines in memory, keeping only each line and its sort
+values, and writes every row once: 330 MB written, with byte-identical rows.
 
 [build/siso a1fb7a7]: https://git.halogenos.org/halogenOS/android_build_siso/commit/a1fb7a71a0a58f06ed6a7c318d94d4152e44cf75
 [build/soong 1e8564b]: https://git.halogenos.org/halogenOS/android_build_soong/commit/1e8564b827655ead2cc11ff2aac55d76da251c35
@@ -197,6 +215,7 @@ Commits: [build/siso b13e27c], [build/siso 916a0f1], [build/soong f99b51c], [bui
 [build/soong f99b51c]: https://git.halogenos.org/halogenOS/android_build_soong/commit/f99b51c453b203e61a0dd115be99acf61c62c2db
 [build/make a17e64d]: https://git.halogenos.org/halogenOS/android_build_make/commit/a17e64d254793f3bcdb45084af7b49535fa838a3
 [external/xos 26a624e]: https://git.halogenos.org/halogenOS/android_external_xos/commit/26a624ecc075ea545b6852b71cd100ea36cdabcd
+[build/siso a429673]: https://git.halogenos.org/halogenOS/android_build_siso/commit/a429673577e72d760709cc5a40031121524f8b61
 [build/soong 287c5a5]: https://git.halogenos.org/halogenOS/android_build_soong/commit/287c5a53555bb633720f066a20f9b0251d4431f1
 [build/soong d4acfa8]: https://git.halogenos.org/halogenOS/android_build_soong/commit/d4acfa8082a94d274a02ee2ea48d80bfc7e8f1d5
 [build/soong 9cf4211]: https://git.halogenos.org/halogenOS/android_build_soong/commit/9cf421101da582859eba653b85911e6eab1d10eb
