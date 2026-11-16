@@ -158,6 +158,12 @@ default is `true` because commands such as protoc read imports among the sources
 core_oj_api_files, each of the 29 shards copied 50 files, the steps ran 70 to 145 s each, and total step time dropped
 to 3,997 s.
 
+**Installer payload verification.** `web-installer dist` verified the installer page against the signed package by
+compressing every 2 MiB chunk of about 2.9 GB of partition images with xz and bzip2, using the shorter result, in
+one loop on one thread. The step now compresses chunks on as many worker threads as the machine has CPUs, and writes
+results in chunk order so the output bytes are unchanged. Measured on 32 CPUs with the same inputs: wall time dropped
+from 16 min 45 s to 4 min 1 s. Peak memory rose from 41 MB to 1.2 GB because each worker runs encoders on one chunk.
+
 [build/siso a1fb7a7]: https://git.halogenos.org/halogenOS/android_build_siso/commit/a1fb7a71a0a58f06ed6a7c318d94d4152e44cf75
 [build/soong 1e8564b]: https://git.halogenos.org/halogenOS/android_build_soong/commit/1e8564b827655ead2cc11ff2aac55d76da251c35
 [build/soong 3fced42]: https://git.halogenos.org/halogenOS/android_build_soong/commit/3fced42ccd8d3bd439d40e9f803cae4a8fd01c97
