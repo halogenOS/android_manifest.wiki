@@ -40,10 +40,15 @@ that follows reuses the finder's stats instead of repeating 156,000 of them, dro
 Commits: [build/blueprint 3037722], [build/blueprint e5b9a15], [build/blueprint 14713a3], [build/soong b87b913],
 [build/soong fbdc285].
 
-**soong_build memory.** soong_build reached 54 GB without a memory limit. A soft limit at half of physical memory keeps
-it at 31 GB.
+**soong_build memory.** soong_build reached 54 GB without a memory limit. soong_ui passed half of available memory to
+soong_build as `--memory_limit`. That value was part of the analysis command, so its hash changed on every run and siso
+reran the full Soong analysis even without source changes. soong_build now reads available memory at startup and sets
+half of it as its soft limit. The analysis command is unchanged across runs, so a build without source
+changes skips the analysis. Measured on userdebug full build without source changes: Soong analysis from
+8 min 54 s to 1.9 s, regular build phase from 11 min 36 s to 2 min 42 s.
 
-Commits: [build/soong 6557b4a], [build/soong f0d9121], [build/blueprint d2a8ef5].
+Commits: [build/soong 6557b4a], [build/soong f0d9121], [build/blueprint d2a8ef5], [build/soong 91bdf0d],
+[build/soong 28a06b3].
 
 **Release-config flag reading.** release-config read 1,250 flag files two at a time. 32 readers brought it from 21
 seconds to 720 ms. A wildcard BoardConfig.mk lookup dropped lunch dumpvars from 49 to 14 seconds.
@@ -181,6 +186,8 @@ values, and writes every row once: 330 MB written, with byte-identical rows.
 [build/soong fbdc285]: https://git.halogenos.org/halogenOS/android_build_soong/commit/fbdc2857ed8e2d04c434604703be980fbcc4142a
 [build/soong 6557b4a]: https://git.halogenos.org/halogenOS/android_build_soong/commit/6557b4a786508c92bd1ce534a287f52dfb637280
 [build/blueprint d2a8ef5]: https://git.halogenos.org/halogenOS/android_build_blueprint/commit/d2a8ef544cdcb7b4322b3bc00717897c6531fe19
+[build/soong 91bdf0d]: https://git.halogenos.org/halogenOS/android_build_soong/commit/91bdf0df75be0dad3cdf3a794f7d3b93b078304e
+[build/soong 28a06b3]: https://git.halogenos.org/halogenOS/android_build_soong/commit/28a06b3c15532a2b7a553d167f06d1e9261eceef
 [build/soong c959b27]: https://git.halogenos.org/halogenOS/android_build_soong/commit/c959b27749111bb97cbf7449857e8a0b1fd67f16
 [build/make 5bb24fe]: https://git.halogenos.org/halogenOS/android_build_make/commit/5bb24fe76981d43071996643d8a261a5697b4b3a
 [build/soong afa57f0]: https://git.halogenos.org/halogenOS/android_build_soong/commit/afa57f078001fb1124e21a724f184e9f1745a07d
