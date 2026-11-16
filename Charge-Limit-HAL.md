@@ -147,6 +147,10 @@ calls `serve` with it:
 ```rust
 pub trait Charger {
     fn set(&mut self, mode: ChargeMode, reason: &SetReason) -> Result<AppliedMode, Error>;
+
+    fn interval_to_set_again(&self, applied: AppliedMode) -> Option<Duration> {
+        None
+    }
 }
 ```
 
@@ -156,10 +160,11 @@ fn main() -> ExitCode {
 }
 ```
 
-The library calls `set` on each new target and each power supply uevent. When the HAL stops, it calls `set` with
-`ChargeMode::Charge`. `reason` is `SetReason::Target` for a new target, at the start and at the stop of the HAL. It is
-`SetReason::PowerSupply` with the name of the supply for a power supply uevent, and `SetReason::UnknownPowerSupply` when
-the kernel dropped uevents or a uevent came without a supply name. The modes:
+The library calls `set` on each new target, each power supply uevent and when the interval from
+`interval_to_set_again` elapses. When the HAL stops, it calls `set` with `ChargeMode::Charge`. `reason` is
+`SetReason::Target` for a new target, at the start and at the stop of the HAL. It is `SetReason::PowerSupply` with the
+name of the supply for a power supply uevent, and `SetReason::UnknownPowerSupply` when the kernel dropped uevents or a
+uevent came without a supply name. It is `SetReason::AskedToSetAgain` when that interval has passed. The modes:
 
 - `Charge`: the charger charges the battery.
 - `Hold`: the charger powers the phone without charging the battery.
@@ -174,8 +179,9 @@ for a single level. With a variation of 0, the library sets `Charge` below the l
 Which driver nodes implement each mode depends on the hardware. `charge_limit_hal::sysfs` has `Attribute` for nodes with
 a numeric value and `Switch` for nodes with a 0-or-1 value. `Switch::set` writes only when the value changes. When a
 node fails, `set` returns the error, and the next power supply uevent calls `set` again, with the reason from that
-uevent. The library then reports the mode as unknown until a call succeeds. To log an `Error`,
-`charge_limit_hal::describe(&error)` returns its text followed by every error that caused it.
+uevent. The library also calls `set` again after the interval from `interval_to_set_again`. The library then reports
+the mode as unknown until a call succeeds. To log an `Error`, `charge_limit_hal::describe(&error)` returns its text
+followed by every error that caused it.
 
 `set` returns the mode the hardware followed, and the library publishes it through the mode flow. It can differ from
 `mode`, for example `Hold` where the charger cannot drain. `AppliedMode` is `Charge`, `Hold` or
@@ -189,6 +195,12 @@ uevent. The library then reports the mode as unknown until a call succeeds. To l
 
 `AppliedMode::from(mode)` returns the mode as followed, with `charger_present` false in `Drain`. A device that reads
 whether a charger is connected builds `Drain` itself.
+
+`interval_to_set_again` is for charger changes that no power supply uevent reports. It returns the interval between
+repeated calls of `set` while the mode is `applied`, or `None` by default. The library calls it after each successful
+call of `set` and uses the returned interval until a later call returns a different one, including across calls of
+`set` for other reasons and calls that fail. A device that does not implement it gets calls only for targets and
+uevents.
 
 The charger limits every input of the device, cable and wireless alike. On a wireless pad, drain stops the inflow while
 the receiver still has its link to the pad. Some pads restart the Qi power transfer only after the phone is lifted off
