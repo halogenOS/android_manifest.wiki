@@ -150,6 +150,14 @@ and the SBOM. It wrote each table unsorted into the database file, copied it sor
 took 446 seconds in a full build. The importer now sorts the lines in memory, keeping only each line and its sort
 values, and writes every row once: 330 MB written, with byte-identical rows.
 
+**Gensrcs shard inputs.** Each shard of a gensrcs module had every source file of the module as an input, and sbox
+copied all of them into the sandbox. In core_oj_api_files, each shard copied 1,417 files and used 50. The shard steps
+ran 32 to 490 s each, 11,181 s of step time in total. A gensrcs module can now set `reads_other_srcs: false`, so sbox
+copies only the files assigned to the shard and those expanded from `$(location)` or `$(locations)` in the command. The
+default is `true` because commands such as protoc read imports among the sources. With the flag set on
+core_oj_api_files, each of the 29 shards copied 50 files, the steps ran 70 to 145 s each, and total step time dropped
+to 3,997 s.
+
 [build/siso a1fb7a7]: https://git.halogenos.org/halogenOS/android_build_siso/commit/a1fb7a71a0a58f06ed6a7c318d94d4152e44cf75
 [build/soong 1e8564b]: https://git.halogenos.org/halogenOS/android_build_soong/commit/1e8564b827655ead2cc11ff2aac55d76da251c35
 [build/soong 3fced42]: https://git.halogenos.org/halogenOS/android_build_soong/commit/3fced42ccd8d3bd439d40e9f803cae4a8fd01c97
