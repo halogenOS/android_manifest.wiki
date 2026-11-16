@@ -83,6 +83,16 @@ ckati now links mimalloc. Measured on two guacamole builds with Kati evaluation 
 
 Commits: [external/xos 5d97bf8].
 
+**Kati evaluation overhead.** CPU profiles of the main Kati run showed about 25 % of its time in allocation and string
+growth, up to 5.5 % in a std::set lookup of variables under evaluation, 3 to 4 % in the parser, and 2 to 2.5 %
+building evaluation frames even when tracing was off. A bitmap replaces the set lookup, function arguments evaluate
+into reused strings, a table finds expression terminators, and evaluation frames are built only when tracing is on.
+Measured on a full build with Kati evaluating against two earlier builds: wall time dropped from 207 and 213 s to
+198 s, with 23 % fewer allocator samples and 14 % fewer libstdc++ samples. On a synthetic makefile with 300,000
+modules user CPU dropped 16 to 19 %.
+
+Commits: [build/kati d08b3c1], [build/kati 09eb9f0], [build/kati 3614127], [build/kati 6d267e5].
+
 **Kati find-output ordering.** Kati regenerated the Ninja file when rewriting a file changed the order in which find
 listed names, even though the set of names was unchanged. The stamp check now compares find output as a set of words.
 Adding or removing a file still triggers regeneration.
@@ -219,6 +229,10 @@ from 16 min 45 s to 4 min 1 s. Peak memory rose from 41 MB to 1.2 GB because eac
 [build/make b90873a]: https://git.halogenos.org/halogenOS/android_build_make/commit/b90873a5670642e9446137d45d6dce3127dbc231
 [build/kati 1265c82]: https://git.halogenos.org/halogenOS/android_build_kati/commit/1265c82b91fc1ea48d5a9bc17b3ef449a0699b0c
 [build/kati c726778]: https://git.halogenos.org/halogenOS/android_build_kati/commit/c726778220f0b548c653b7148fd895af8a829ab6
+[build/kati d08b3c1]: https://git.halogenos.org/halogenOS/android_build_kati/commit/d08b3c17092cc847bdb1beaa6ba8a7d75dd92492
+[build/kati 09eb9f0]: https://git.halogenos.org/halogenOS/android_build_kati/commit/09eb9f0ee075985ceefeae8ce6051bd3196fc94b
+[build/kati 3614127]: https://git.halogenos.org/halogenOS/android_build_kati/commit/361412781c30efe6ad59e34113bdbd2caf524b24
+[build/kati 6d267e5]: https://git.halogenos.org/halogenOS/android_build_kati/commit/6d267e55d86ef3700d7fd2256c72b6103eebb58d
 [build/soong af86ccb]: https://git.halogenos.org/halogenOS/android_build_soong/commit/af86ccbdf6ce54a05be685eb44c4358d3f423e47
 [build/soong 598e78d]: https://git.halogenos.org/halogenOS/android_build_soong/commit/598e78db7700133b61e15d7ced3cc40d07231a3e
 [build/soong be77da2]: https://git.halogenos.org/halogenOS/android_build_soong/commit/be77da27c4a5c23d6be1dc6af044f38e72790589
