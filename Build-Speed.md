@@ -60,6 +60,17 @@ cut the finder probe from 10 to 8 seconds and siso source stats from 3.4 to unde
 
 Commits: [build/soong afa57f0], [build/siso 25c0b3d], [build/siso 4b868e5].
 
+**Source lookups by open directory.** Before the first build step, siso looked up every source file by full path. On a
+FUSE or network file system the kernel looks up every directory component of every path again on each call. The FUSE
+client runs lookups in one directory in series, regardless of how many threads siso starts. siso now groups the source
+files by directory and opens each directory once relative to the one above it. It calls `fstatat` for each name on the
+open directory. The file system then resolves one lookup per name and one per directory, in place of one per directory
+component of every path. In a build without source changes on a FUSE source share, the scheduling phase took 28.5 to
+36.7 seconds over three builds before the change and 25.3 seconds in one build after it. The walk of the first target,
+which contains the source check, took 14.8 to 19.5 seconds before and 11.5 seconds after.
+
+Commits: [build/siso 9037bd8].
+
 **Kati and Ninja generation.** Kati used one CPU and parsed 676 MB of C/C++ export lists that nothing compiled. Parallel
 writes and numbered export lists shrank the Ninja file from 1,010 MB to 337 MB.
 
@@ -217,6 +228,7 @@ from 16 min 45 s to 4 min 1 s. Peak memory rose from 41 MB to 1.2 GB because eac
 [build/soong afa57f0]: https://git.halogenos.org/halogenOS/android_build_soong/commit/afa57f078001fb1124e21a724f184e9f1745a07d
 [build/siso 25c0b3d]: https://git.halogenos.org/halogenOS/android_build_siso/commit/25c0b3d9c42e336e64bd29f9f38b19f3b61e8e1a
 [build/siso 4b868e5]: https://git.halogenos.org/halogenOS/android_build_siso/commit/4b868e5363a003e6bbdad8d26ab8c45e6b9f2b8c
+[build/siso 9037bd8]: https://git.halogenos.org/halogenOS/android_build_siso/commit/9037bd89b758a3d63e68b0da2dfe3e9885fd578a
 [build/kati 9419e88]: https://git.halogenos.org/halogenOS/android_build_kati/commit/9419e8888e450be28d1c8ec5dc1573df54a2a75c
 [build/kati 824367c]: https://git.halogenos.org/halogenOS/android_build_kati/commit/824367c47e190d62dccf8460bd3a5c268d929c55
 [build/soong 6ca7aa0]: https://git.halogenos.org/halogenOS/android_build_soong/commit/6ca7aa0aee09f25299442ae7ba2e54d0093deb01
