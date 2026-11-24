@@ -1,15 +1,16 @@
 `build dist` does everything `build full` does and writes a dist package beside the signed OTA. The dist package is a
 folder named after the release in the product output directory. It contains the files of the build that are free to
-publish and a `manifest.json`. For every file that contains proprietary content, the manifest lists the public source
-of the stock file (for example the full OTA or firmware archive published by the phone maker) and the edits the build
-applied to it. The web installer downloads those public sources in the browser and builds the signed, flashable OTA zip
-from them.
+publish, a `manifest.json` and a `sbom.json`, which lists the commit checked out in every repository of the source tree
+when the build ran. For every file that contains proprietary content, the manifest lists the public source of the stock
+file (for example the full OTA or firmware archive published by the phone maker) and the edits the build applied to it.
+The web installer downloads those public sources in the browser and builds the signed, flashable OTA zip from them.
 
 ```
 build dist <product>-cp2a-userdebug
 ```
 
-Add `noclean` for a dirty build. The command fails at the start when the devshell does not provide the web installer.
+Add `noclean` for a dirty build. The command fails at the start when the devshell does not provide the web installer. It
+needs a source tree checked out with repo, since repo lists the commits for `sbom.json` from `.repo`.
 
 Two lines appear at the end:
 
