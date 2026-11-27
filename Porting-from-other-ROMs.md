@@ -77,7 +77,15 @@ Add the **vendor blob repository**:
 
 If the device uses a shared tree, that tree also needs its own `aosp.dependencies` with its vendor blob entry.
 
-Add a `<project path= remote= name= revision=/>` line for each repository to `.repo/local_manifests/roomservice.xml`.
+An entry may also set:
+
+- `remote`, a remote that a manifest defines
+- `clone_depth`, how many commits repo fetches, for a repository that the build needs only at its tip
+- `upstream`, the repository and branch that the repository follows, as `<url>#<branch>`
+
+`fetch-device <device>` adds the device tree and every repository that the `aosp.dependencies` files list to
+`.repo/local_manifests/roomservice.xml`, and syncs them. After that, `lunch` adds and syncs every repository that the
+device trees and vendor trees used by the selected product list and the tree does not have yet.
 
 ### 1.4 Update BoardConfig.mk
 

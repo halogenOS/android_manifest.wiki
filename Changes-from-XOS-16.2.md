@@ -49,7 +49,11 @@ Build system and device tree changes between XOS 16.2 and XOS 17.0.
 ## Dependencies
 
 - The key in `aosp.dependencies` changes from `branch` to `revision`.
-- Add a `<project path= remote= name= revision=/>` line for each repository to `.repo/local_manifests/roomservice.xml`.
+- An entry may set `clone_depth`, how many commits repo fetches, and `upstream`, the repository and branch that the
+  repository follows as `<url>#<branch>`.
+- `fetch-device <device>` adds a device tree that is not in the tree yet and every repository that the
+  `aosp.dependencies` files list to `.repo/local_manifests/roomservice.xml`, and syncs them. `lunch` does the same for
+  the device trees and vendor trees used by the product it selects.
 
 ## Signing
 
